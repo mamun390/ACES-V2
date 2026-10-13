@@ -29,3 +29,12 @@ data/traffic_mavlink/*.xml
 Thumbs.db
 .vscode/
 .idea/
+
+# Local working documents (kept on disk, not published)
+final_proposal.*
+literature_review.*
+research_foundation.*
+research_proposal_ideas.*
+work_plan.*
+ACES-V2_Scope_Review.pdf
+build_perfect_pdfs.py

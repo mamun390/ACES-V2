@@ -6,14 +6,9 @@ Research project targeting *PLOS ONE*. ACES-V2 adapts link security per message 
 
 **Status:** planning and data collection complete; implementation in progress.
 
-## Documents
+## Proposal
 
-| File | Content |
-|---|---|
-| [`Plos_One_Proposal.md`](Plos_One_Proposal.md) / `.pdf` | **Current final working proposal** |
-| [`ACES-V2_Scope_Review.pdf`](ACES-V2_Scope_Review.pdf) | Review of the earlier background work |
-| `final_proposal.md`, `literature_review.md`, `research_foundation.md`, `work_plan.md` | Earlier working documents |
-| `research_proposal_ideas.md` | Archived: original idea comparison |
+[`Plos_One_Proposal.md`](Plos_One_Proposal.md) (PDF: `Plos_One_Proposal.pdf`): the research proposal.
 
 ## Repository layout
 
