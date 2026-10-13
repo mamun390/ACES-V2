@@ -1,23 +1,23 @@
-# ACES-V2: A Formally Verified, Downgrade-Resistant, Energy-Adaptive Security Protocol for Multi-Robot Swarms Using Ascon-AEAD128
+# ACES-V2: A Formally Verified, Downgrade-Resistant, Context-Adaptive Security Protocol for Multi-Robot Swarms Using Ascon-AEAD128
 
 **Document:** Final working research proposal (consolidated version)
 **Target journal:** PLOS ONE (Computer and Information Science; Engineering and Technology)
 **Alternative venue:** IEEE Internet of Things Journal
 **Planned duration:** 16 weeks (4 months) to submission
-**Version date:** 4 October 2026
+**Version date:** 13 October 2026 (H1 reframed to airtime and latency)
 **Author(s):** [Name, Affiliation]. **Supervisor:** [Name, Affiliation]
 
 ---
 
 ## Proposal Summary
 
-Multi-robot systems such as drone swarms and warehouse fleets exchange coordination and command messages over open radio links. Securing these links costs energy, adds latency, and is usually configured once and never adapted. Battery state, message importance and current threat level are all ignored.
+Multi-robot systems such as drone swarms and warehouse fleets exchange coordination and command messages over open radio links. Securing these links adds bytes to every frame and extra handshakes, which consume shared radio airtime and add latency. The security configuration is usually fixed once and never adapted. Battery state, message importance and current threat level are all ignored.
 
 **ACES-V2** is an adaptive link-security protocol that switches each message between three security levels. It uses only standardised cryptography: **X25519 key agreement through EDHOC (RFC 9528)** and **Ascon-AEAD128 (NIST SP 800-232)**. The scientific contribution is not a new cipher. It is the **adaptation layer**:
 
-- an energy-, priority- and threat-aware level controller;
+- a battery-, priority- and threat-aware level controller;
 - a **receiver-enforced minimum-level policy** with **per-level key separation**, which makes downgrade attacks cryptographically impossible;
-- a **denial-of-sleep governor** that bounds how much energy an attacker can force the swarm to spend.
+- a **denial-of-sleep governor** that bounds how much airtime and energy an attacker can force the swarm to spend.
 
 The security properties will be verified in ProVerif. Performance will be evaluated with a discrete-event swarm simulation (N = 10–100 robots) calibrated with real flight logs, real drone energy data, radio datasheets and published cryptographic benchmarks. ACES-V2 will be compared with EDHOC+OSCORE, X25519+ChaCha20-Poly1305, static Ascon-AEAD128 and a Q-learning adaptive scheme. All code, models and data will be released openly.
 
@@ -27,31 +27,33 @@ The security properties will be verified in ProVerif. Performance will be evalua
 
 ### 1.1 Motivation
 
-Robot swarms operate under three simultaneous constraints:
+Robot swarms operate under four simultaneous constraints:
 
-1. **Energy.** Small multirotor drones typically fly for only 20–35 minutes. Every joule spent on communication shortens the mission.
-2. **Latency.** Coordination, formation-keeping and collision-avoidance messages are useful only if delivered within tight deadlines (we use 15–30 ms as the design budget).
-3. **Hostile radio environment.** Links are exposed to eavesdropping, injection, replay, impersonation, jamming and *denial-of-sleep*, which means deliberately making robots waste energy.
+1. **Shared radio airtime.** All robots in a neighbourhood share one channel. On a 250 kbit/s IEEE 802.15.4 link every byte occupies 32 µs of channel time, and real PX4 telemetry links carry 16–40 MAVLink messages per second per vehicle (Section 6.3). Security overhead competes directly with useful traffic, so in dense swarms it increases collisions, loss and queueing delay.
+2. **Latency.** Coordination, formation-keeping and collision-avoidance messages are useful only if delivered within tight deadlines (we use 15–30 ms as the design budget). Handshakes are slow on small processors: X25519 takes about 37 ms on an 80 MHz Cortex-M4 (Section 6.3).
+3. **Hostile radio environment.** Links are exposed to eavesdropping, injection, replay, impersonation, jamming and *denial-of-sleep*, which means deliberately making robots waste airtime and energy.
+4. **Energy, where it matters.** For multirotor drones, communication energy is negligible next to propulsion: the real flight data used here show 400–650 W of electrical power in flight, while a CC2420-class radio spends about 1.7 µJ per transmitted byte. Communication energy matters for **small ground robots, sensor-class robots and the communication subsystem's own power budget**, and only those are used for energy claims.
 
-In embedded wireless systems, **transmitting a byte usually costs much more energy than encrypting it**. For example, a CC2420-class IEEE 802.15.4 radio transmitting at 0 dBm (about 17.4 mA, 3 V, 250 kbit/s) spends roughly **1.7 µJ per byte**. Symmetric encryption of a byte on a Cortex-M4 is expected to cost one to two orders of magnitude less (to be calibrated in this work). Security therefore costs energy mainly through **extra bytes on air** (tags, nonces, headers) and **extra handshakes**, not through cipher computation. A protocol that adapts these quantities to context can save energy without weakening security where it matters.
+Security therefore costs mainly **bytes on air** (tags, sequence numbers, headers) and **handshakes**, not cipher computation. For example, in a neighbourhood of 8 robots each sending 20 coordination messages per second with a 32-byte payload, Level-3 framing occupies about 36% of a 250 kbit/s channel and Level-1 framing about 31%. A protocol that adapts these quantities to context frees airtime and reduces handshake delay without weakening security where it matters.
 
 ### 1.2 Research question
 
-> How can a multi-robot swarm adapt its link-security configuration to battery state, message criticality and observed threat, so that it saves communication energy, while **provably never weakening protection of critical messages** and **bounding the energy an attacker can force it to spend**?
+> How can a multi-robot swarm adapt its link-security configuration to battery state, message criticality and observed threat, so that it reduces airtime and handshake load and keeps latency within budget, while **provably never weakening protection of critical messages** and **bounding the airtime and energy an attacker can force it to spend**?
 
 ### 1.3 Objectives
 
 - **O1.** Design ACES-V2, a three-level adaptive security protocol built entirely on standardised primitives (X25519/EDHOC, Ascon-AEAD128).
 - **O2.** Specify a downgrade-resistant level policy (receiver-side minimum levels and per-level key separation) and a denial-of-sleep governor.
 - **O3.** Formally verify secrecy, authentication, downgrade resistance and forward secrecy in ProVerif, and check the controller's safety invariant exhaustively.
-- **O4.** Evaluate energy, latency, delivery ratio, swarm lifetime and attack resilience against four baselines and ablated variants, using a simulation calibrated with real data.
+- **O4.** Evaluate airtime (channel utilisation), latency, delivery ratio, communication energy (ground-robot scenario) and attack resilience against four baselines and ablated variants, using a simulation calibrated with real data.
 - **O5.** Publish the full implementation, verification models and data openly, in line with PLOS ONE policy.
 
 ### 1.4 Hypotheses
 
-- **H1 (energy).** Under realistic mixed swarm traffic, ACES-V2 reduces mean per-robot communication energy compared with a static maximum-security configuration (B3), without increasing the 95th-percentile latency of critical messages.
+- **H1 (airtime and latency).** Under realistic mixed swarm traffic, ACES-V2 reduces security-related airtime (bytes on air per delivered message and channel utilisation) compared with a static maximum-security configuration (B3), improves the delivery ratio in dense swarms, and does not increase the 95th-percentile latency of critical messages.
+- **H1b (energy, ground robots).** In the small ground-robot scenario, the same reduction lowers communication-subsystem energy per delivered message compared with B3.
 - **H2 (downgrade safety).** Under active downgrade attacks, the number of critical messages accepted below Level 3 is zero. This is verified formally and confirmed empirically.
-- **H3 (denial-of-sleep).** Under a sustained denial-of-sleep attack, the extra energy ACES-V2 spends is bounded by the governor's budget, and swarm lifetime degrades less than with an unbounded adaptive scheme (ablation without the governor).
+- **H3 (denial-of-sleep).** Under a sustained denial-of-sleep attack, the extra airtime and energy ACES-V2 spends are bounded by the governor's budget, and delivery ratio and communication energy degrade less than with an unbounded adaptive scheme (ablation without the governor).
 
 Numerical effect-size thresholds for H1 and H3 will be fixed after a pilot run (Week 9) and written into the analysis plan before the main experiments.
 
@@ -175,7 +177,7 @@ The nonce is **not transmitted**. As in OSCORE and TLS 1.3, it is computed as N 
 
 The control byte, key ID and sequence number are also passed to Ascon as associated data.
 
-**Realistic expectation.** Take a 32-byte coordination payload on 802.15.4 with about 17 bytes of PHY and MAC overhead (short addressing). A frame is 71 B at Level 3 and 61 B at Level 1, about **14% fewer bytes on air per frame**. The total energy saving will therefore come from three sources together: (i) shorter Level-1 frames for high-rate routine traffic, (ii) fewer handshakes at Levels 1–2, and (iii) the traffic mix. The size of the saving is an empirical question (H1), not an assumption.
+**Realistic expectation.** Take a 32-byte coordination payload on 802.15.4 with about 17 bytes of PHY and MAC overhead (short addressing). A frame is 71 B at Level 3 and 61 B at Level 1, about **14% fewer bytes on air per frame**. The total airtime saving will therefore come from three sources together: (i) shorter Level-1 frames for high-rate routine traffic, (ii) fewer handshakes at Levels 1–2, and (iii) the traffic mix. The size of the saving is an empirical question (H1), not an assumption.
 
 Payloads larger than one 802.15.4 frame are fragmented, and fragmentation overhead is included in the model.
 
@@ -306,7 +308,8 @@ The safety invariant "L_final ≥ MinLevel(type)" and the hysteresis behaviour a
 | Speeds | 0–15 m/s |
 | Radio | 802.15.4 at 250 kbit/s (primary); Wi-Fi (secondary) |
 | Channel loss | Log-distance path loss with shadowing, plus Gilbert-Elliott burst loss; average loss 0–40% |
-| Mission length | Until battery depletion, or 12 h for ground-robot scenarios |
+| Robot types | Multirotor drones (airtime and latency results); small ground robots with a separate communication battery (energy results) |
+| Mission length | 25 min drone flight; 12 h ground-robot mission |
 | Repetitions | 50 independent seeds per scenario |
 
 ### 6.3 Data sources and calibration (real data)
@@ -356,11 +359,12 @@ Compute and radio energy are always **reported separately**.
 
 ### 6.7 Metrics
 
-- Energy per delivered message (compute and radio shown separately)
+- Channel utilisation (airtime) and collision rate
+- Energy per delivered message (compute and radio shown separately; ground-robot scenario and communication subsystem)
 - Security overhead in bytes on air
 - Latency (median, 95th and 99th percentile) against the 15–30 ms budget
 - Packet delivery ratio and goodput
-- Swarm operational lifetime (survival curves)
+- Communication-subsystem lifetime for the ground-robot scenario (survival curves)
 - Handshakes per robot per minute
 - Level distribution over time and level switches per minute (chattering)
 - Attack success rate
@@ -383,7 +387,7 @@ Compute and radio energy are always **reported separately**.
 3. **C3.** A bounded-cost denial-of-sleep governor and the first quantitative evaluation of adaptive-security energy under sustained denial-of-sleep attacks in swarms.
 4. **C4.** An open, data-calibrated evaluation framework (traffic, energy, radio and attack models) reusable by other researchers.
 
-Negative or smaller-than-expected energy savings will be reported honestly. PLOS ONE evaluates technical soundness, not the direction of the results.
+Negative or smaller-than-expected airtime or energy savings will be reported honestly. PLOS ONE evaluates technical soundness, not the direction of the results.
 
 ---
 
@@ -406,7 +410,7 @@ Negative or smaller-than-expected energy savings will be reported honestly. PLOS
 | No suitable Python EDHOC library | Minimal own implementation validated against RFC 9529 traces |
 | ProVerif does not terminate on the full model | Split into handshake and record-layer models; abstract the EDHOC handshake using prior proofs |
 | No hardware available | Track B calibration, clearly labelled; limitations section |
-| Energy savings smaller than expected | Report honestly; strengthen the attack-resilience and safety contributions (C2, C3) |
+| Airtime savings smaller than expected | Report honestly; strengthen the attack-resilience and safety contributions (C2, C3) |
 | Ed25519 too slow for the latency budget | Unicast fallback for critical broadcasts (Section 4.8) |
 | Schedule slip | Drop the optional appendix and the Wi-Fi configuration first |
 
@@ -416,6 +420,7 @@ Negative or smaller-than-expected energy savings will be reported honestly. PLOS
 
 - Classical X25519 is not quantum-resistant. A **hybrid X25519 + ML-KEM handshake used only at Level 3** is planned as future work, motivated by [6,7].
 - Without hardware (Track B), energy results are model-based.
+- For multirotor drones, communication energy is negligible next to propulsion, so no flight-time claims are made; energy results apply to ground robots and the communication subsystem.
 - Hardware side-channel attacks and GCS compromise are out of scope.
 - The evaluation is simulation-based. A small physical testbed (e.g., Crazyflie-class drones) is a natural follow-up study.
 
