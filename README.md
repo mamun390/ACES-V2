@@ -4,7 +4,7 @@
 
 Research project targeting *PLOS ONE*. ACES-V2 adapts link security per message (three levels) using battery state, message priority and observed threat. It is built only on standardised primitives: X25519/EDHOC (RFC 9528) and Ascon-AEAD128 (NIST SP 800-232).
 
-**Status:** data collection complete; protocol, EDHOC and formal verification complete (182 tests; ProVerif: all properties proved, ablations break as expected); simulator next.
+**Status:** data collection complete; protocol, EDHOC and formal verification complete (182 tests; ProVerif: all properties proved); simulation complete: 4,020 runs, results in results/RESULTS.md
 
 ## Proposal
 
@@ -21,7 +21,7 @@ tests/           test suite incl. official Ascon KATs, RFC 7748 vectors, RFC 952
 verification/    ProVerif models (handshake.pv, record.pv), results, controller exhaustive check
 simulation/      discrete-event swarm simulator               (planned)
                  protocol profiles: ACES-V2, baselines B1-B4, ablations A1-A4 (simulation/protocols.py)
-results/         raw results, statistics, figures             (planned)
+results/         raw run data (CSV), statistics, figures, RESULTS.md
 paper/           manuscript                                    (planned)
 ```
 
@@ -30,6 +30,15 @@ paper/           manuscript                                    (planned)
 ```bash
 pip install -r requirements.txt
 python -m pytest
+```
+
+## Running the experiments
+
+```bash
+python -m simulation.experiments --list          # scenarios S1, S2, S4, S5, S7
+python -m simulation.experiments S1 S2 S4 S5 S7   # resumable; 8 workers by default
+python -m simulation.progress                     # progress bar and time left
+python results/analyze.py                         # statistics, figures, RESULTS.md
 ```
 
 ## Formal verification

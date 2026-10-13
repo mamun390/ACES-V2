@@ -1,0 +1,318 @@
+"""Statistics and figures for the ACES-V2 simulation experiments (proposal Section 6.8).
+
+Reads results/data/S*.csv and writes:
+  results/summary/<scenario>_summary.csv   mean and 95 % CI per setting and protocol
+  results/summary/tests.csv                paired Wilcoxon tests ACES-V2 vs others, Holm-corrected
+  results/figures/*.pdf, *.png             paper figures
+  results/RESULTS.md                       key tables
+"""
+import glob
+import os
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from scipy import stats  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA, SUMMARY, FIG = (os.path.join(HERE, d) for d in ("data", "summary", "figures"))
+
+# reference categorical palette (dataviz skill), fixed order; text stays neutral
+COLORS = {
+    "ACES-V2": "#2a78d6", "B1 EDHOC+OSCORE": "#eb6834", "B2 X25519+ChaCha20": "#1baf7a",
+    "B3 Static Ascon L3": "#eda100", "B4 Q-learning": "#e87ba4",
+    "A1 no hysteresis": "#008300", "A2 no receiver policy": "#4a3aa7", "A3 no governor": "#e34948",
+    "A4 fixed L2": "#52514e",
+}
+MARKERS = {"ACES-V2": "o", "B1 EDHOC+OSCORE": "s", "B2 X25519+ChaCha20": "^", "B3 Static Ascon L3": "D",
+           "B4 Q-learning": "v", "A1 no hysteresis": "P", "A2 no receiver policy": "X", "A3 no governor": "*",
+           "A4 fixed L2": "h"}
+MAIN = ["ACES-V2", "B1 EDHOC+OSCORE", "B2 X25519+ChaCha20", "B3 Static Ascon L3", "B4 Q-learning"]
+INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+
+METRICS = {
+    "airtime_per_robot_s_per_s": ("Airtime per robot", 100, "%"),
+    "sec_share_of_bytes": ("Security share of bytes on air", 100, "%"),
+    "pdr_2": ("Delivery ratio, coordination", 100, "%"),
+    "pdr_3": ("Delivery ratio, critical", 100, "%"),
+    "lat_p95_ms_2": ("95th-percentile latency, coordination", 1, "ms"),
+    "lat_p95_ms_3": ("95th-percentile latency, critical", 1, "ms"),
+    "collisions_per_s": ("Collisions", 1, "per s"),
+    "energy_per_delivered_mJ": ("Energy per delivered message", 1, "mJ"),
+    "handshakes_per_robot_min": ("Handshakes per robot", 1, "per min"),
+    "mean_tau": ("Mean threat score", 1, ""),
+    "share_L3_cls1": ("Routine traffic sent at Level 3", 100, "%"),
+    "share_L3_cls2": ("Coordination traffic sent at Level 3", 100, "%"),
+    "below_min_level_sent": ("Messages sent below MinLevel", 1, "count"),
+    "level_switches": ("Level switches", 1, "count"),
+}
+SETTING = {"S1": "n_robots", "S2": "extra_loss", "S4": "dos_rate", "S5": "jam_rise_db", "S7": "mobility_label"}
+XLABEL = {"S1": "Swarm size (robots)", "S2": "Added burst loss", "S4": "Forged frames per attacker per second",
+          "S5": "Noise-floor rise in jammed area (dB)", "S7": "Mobility"}
+
+
+def load():
+    frames = []
+    for f in sorted(glob.glob(os.path.join(DATA, "S*.csv"))):
+        frames.append(pd.read_csv(f))
+    df = pd.concat(frames, ignore_index=True)
+    df["mobility_label"] = df["mobility"] + np.where(df["mobility"] == "rwp", " " + df["speed"].astype(str) + " m/s", "")
+    return df
+
+
+def ci95(x):
+    x = np.asarray(x, float)
+    x = x[~np.isnan(x)]
+    if x.size < 2:
+        return np.nan, np.nan
+    h = stats.t.ppf(0.975, x.size - 1) * x.std(ddof=1) / np.sqrt(x.size)
+    return x.mean(), h
+
+
+def summarise(df):
+    os.makedirs(SUMMARY, exist_ok=True)
+    rows = []
+    for (sc, setting, proto), g in df.groupby(["scenario", "setting", "protocol"]):
+        r = {"scenario": sc, "setting": setting, "protocol": proto, "runs": len(g)}
+        for m in METRICS:
+            mean, h = ci95(g[m])
+            r[m], r[m + "_ci95"] = mean, h
+        rows.append(r)
+    out = pd.DataFrame(rows)
+    for sc, g in out.groupby("scenario"):
+        g.to_csv(os.path.join(SUMMARY, f"{sc}_summary.csv"), index=False, float_format="%.5g")
+    return out
+
+
+def holm(p):
+    p = np.asarray(p, float)
+    order = np.argsort(p)
+    adj = np.empty_like(p)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, (len(p) - rank) * p[i])
+        adj[i] = min(running, 1.0)
+    return adj
+
+
+def paired_tests(df):
+    rows = []
+    for (sc, setting), g in df.groupby(["scenario", "setting"]):
+        ref = g[g.protocol == "ACES-V2"].set_index("seed")
+        for proto in g.protocol.unique():
+            if proto == "ACES-V2":
+                continue
+            other = g[g.protocol == proto].set_index("seed")
+            seeds = ref.index.intersection(other.index)
+            for m in METRICS:
+                a, b = ref.loc[seeds, m].astype(float), other.loc[seeds, m].astype(float)
+                ok = ~(a.isna() | b.isna())
+                a, b = a[ok], b[ok]
+                if len(a) < 5 or np.allclose(a.values, b.values):
+                    p = 1.0 if len(a) >= 5 else np.nan
+                else:
+                    p = stats.wilcoxon(a, b).pvalue
+                diff = (a - b).median() if len(a) else np.nan
+                rel = (a.mean() - b.mean()) / abs(b.mean()) if len(a) and b.mean() else np.nan
+                rows.append({"scenario": sc, "setting": setting, "versus": proto, "metric": m, "n": len(a),
+                             "median_diff_aces_minus_other": diff, "relative_diff": rel, "p": p})
+    t = pd.DataFrame(rows)
+    t["p_holm"] = np.nan
+    for (sc, m), idx in t.groupby(["scenario", "metric"]).groups.items():
+        sub = t.loc[idx, "p"]
+        valid = sub.notna()
+        t.loc[sub[valid].index, "p_holm"] = holm(sub[valid].values)
+    t.to_csv(os.path.join(SUMMARY, "tests.csv"), index=False, float_format="%.4g")
+    return t
+
+
+def style(ax, title, xlabel, ylabel):
+    ax.set_title(title, loc="left", fontsize=10, color=INK, pad=8)
+    ax.set_xlabel(xlabel, fontsize=9, color=MUTED)
+    ax.set_ylabel(ylabel, fontsize=9, color=MUTED)
+    ax.tick_params(colors=MUTED, labelsize=8, length=0)
+    ax.grid(axis="y", color=GRID, linewidth=0.8)
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+
+
+MOBILITY_ORDER = {"static": "Static", "rwp 2.0-8.0 m/s": "RWP\n2-8 m/s", "rwp 8.0-15.0 m/s": "RWP\n8-15 m/s",
+                  "flock": "Flocking"}
+
+
+def line_panel(ax, summ, sc, metric, protos, categorical=False):
+    label, scale, unit = METRICS[metric]
+    s = summ[summ.scenario == sc]
+    if categorical:
+        settings = [k for k in MOBILITY_ORDER if k in set(s.setting)]
+    else:
+        settings = sorted(s.setting.unique(), key=lambda v: (str(type(v)), v))
+    xs = np.arange(len(settings)) if categorical else np.array(settings, float)
+    # ablations dashed; ACES-V2 drawn last so it stays visible when it coincides with an ablation
+    order = [p for p in protos if p != "ACES-V2"] + (["ACES-V2"] if "ACES-V2" in protos else [])
+    for k, p in enumerate(order):
+        g = s[s.protocol == p].set_index("setting").reindex(settings)
+        if g[metric].isna().all():
+            continue
+        y, e = g[metric].values * scale, g[metric + "_ci95"].values * scale
+        z = 4 if p == "ACES-V2" else 3
+        if categorical:                       # unordered categories: points with error bars, no lines
+            off = (protos.index(p) - (len(protos) - 1) / 2) * 0.18
+            ax.errorbar(xs + off, y, yerr=e, fmt=MARKERS[p], color=COLORS[p], markersize=6, capsize=3,
+                        elinewidth=1.5, markeredgecolor="white", markeredgewidth=1.0, label=p, zorder=z)
+            continue
+        ls = "--" if p.startswith("A") and p != "ACES-V2" else "-"
+        ax.plot(xs, y, color=COLORS[p], linewidth=2, linestyle=ls, marker=MARKERS[p], markersize=6,
+                markeredgecolor="white", markeredgewidth=1.0, label=p, zorder=z)
+        ax.fill_between(xs, y - e, y + e, color=COLORS[p], alpha=0.12, linewidth=0, zorder=2)
+    if categorical:
+        ax.set_xticks(xs, [MOBILITY_ORDER[v] for v in settings])
+        ax.set_xlim(-0.5, len(settings) - 0.5)
+    else:
+        ax.set_xticks(xs)
+    style(ax, label, XLABEL[sc], unit)
+
+
+def figure(summ, sc, metrics, protos, name, categorical=False, ncols=2):
+    if summ[(summ.scenario == sc) & summ.protocol.isin(protos)].empty:
+        return
+    rows = int(np.ceil(len(metrics) / ncols))
+    fig, axes = plt.subplots(rows, ncols, figsize=(3.6 * ncols, 2.8 * rows), squeeze=False)
+    for ax, m in zip(axes.flat, metrics):
+        line_panel(ax, summ, sc, m, protos, categorical)
+    for ax in list(axes.flat)[len(metrics):]:
+        ax.axis("off")
+    hl = dict(zip(*axes.flat[0].get_legend_handles_labels()[::-1]))
+    labels = [p for p in protos if p in hl]
+    handles = [hl[p] for p in labels]
+    fig.legend(handles, labels, loc="lower center", ncol=min(len(labels), 3), frameon=False, fontsize=8,
+               labelcolor=INK, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.08 if len(labels) <= 3 else 0.12, 1, 1))
+    os.makedirs(FIG, exist_ok=True)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(FIG, f"{name}.{ext}"), dpi=300 if ext == "png" else None, bbox_inches="tight",
+                    facecolor="white")
+    plt.close(fig)
+
+
+def level_shares(df):
+    """Stacked shares of Level 1/2/3 per message class, S1 n=25 (fixed gray-blue ramp = ordered levels)."""
+    s = df[(df.scenario == "S1") & (df.n_robots == 25)]
+    protos = [p for p in ["ACES-V2", "B3 Static Ascon L3", "B4 Q-learning", "A4 fixed L2"] if p in s.protocol.unique()]
+    if not protos:
+        return
+    seq = {1: "#9dc2f0", 2: "#2a78d6", 3: "#0f3f7a"}       # one hue, light -> dark = Level 1 -> 3
+    fig, ax = plt.subplots(figsize=(7.2, 4.2))
+    ax.set_axisbelow(True)
+    names = {1: "Routine", 2: "Coordination", 3: "Critical"}
+    y, labels = 0, []
+    for p in protos:
+        g = s[s.protocol == p]
+        for c in (1, 2, 3):
+            left = 0.0
+            for lvl in (1, 2, 3):
+                w = g[f"share_L{lvl}_cls{c}"].mean() * 100
+                ax.barh(y, w, left=left, color=seq[lvl], height=0.82, edgecolor="white", linewidth=1.5,
+                        label=f"Level {lvl}" if (p == protos[0] and c == 1) else None)
+                left += w
+            labels.append(f"{p} - {names[c]}")
+            y += 1
+        y += 0.6
+    ax.set_yticks([i + 0.6 * (i // 3) for i in range(len(labels))], labels, fontsize=7)
+    ax.invert_yaxis()
+    style(ax, "Share of messages per security level (25 robots, normal mission)", "% of messages", "")
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.24), ncol=3, frameon=False, fontsize=8)
+    fig.tight_layout()
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(FIG, f"F8_level_shares.{ext}"), dpi=300 if ext == "png" else None,
+                    bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
+def fmt(m, v, h):
+    _, scale, unit = METRICS[m]
+    if np.isnan(v):
+        return "-"
+    return f"{v * scale:.3g} ± {h * scale:.2g}"
+
+
+def report(summ, tests):
+    lines = ["# Simulation results", "",
+             "Generated by `results/analyze.py` from `results/data/*.csv` (simulator: `simulation/`). "
+             "Values are mean ± 95 % confidence half-width over seeds; tests are paired Wilcoxon "
+             "signed-rank (ACES-V2 vs. each protocol, same seeds), Holm-corrected per scenario and metric.", ""]
+    for sc, title in [("S1", "S1 Normal mission (25 robots)"), ("S1b", "S1 Normal mission (100 robots)")]:
+        n = 25 if sc == "S1" else 100
+        s = summ[(summ.scenario == "S1") & (summ.setting == n)]
+        if s.empty:
+            continue
+        ms = ["airtime_per_robot_s_per_s", "sec_share_of_bytes", "pdr_2", "pdr_3", "lat_p95_ms_2",
+              "lat_p95_ms_3", "energy_per_delivered_mJ", "below_min_level_sent"]
+        lines += [f"## {title}", "", "| Protocol | " + " | ".join(f"{METRICS[m][0]} ({METRICS[m][2]})" for m in ms) + " |",
+                  "|---" * (len(ms) + 1) + "|"]
+        for _, r in s.sort_values("protocol").iterrows():
+            lines.append(f"| {r.protocol} | " + " | ".join(fmt(m, r[m], r[m + '_ci95']) for m in ms) + " |")
+        lines.append("")
+    for sc in ("S2", "S4", "S5", "S7"):
+        s = summ[summ.scenario == sc]
+        if s.empty:
+            continue
+        ms = {"S2": ["pdr_2", "pdr_3", "lat_p95_ms_2"], "S4": ["mean_tau", "share_L3_cls1", "pdr_2", "airtime_per_robot_s_per_s"],
+              "S5": ["mean_tau", "share_L3_cls1", "pdr_2"], "S7": ["handshakes_per_robot_min", "pdr_3", "lat_p95_ms_3"]}[sc]
+        lines += [f"## {sc}", "", f"| {XLABEL[sc]} | Protocol | " + " | ".join(f"{METRICS[m][0]} ({METRICS[m][2]})" for m in ms) + " |",
+                  "|---" * (len(ms) + 2) + "|"]
+        for _, r in s.sort_values(["setting", "protocol"]).iterrows():
+            lines.append(f"| {r.setting} | {r.protocol} | " + " | ".join(fmt(m, r[m], r[m + '_ci95']) for m in ms) + " |")
+        lines.append("")
+    key = tests[(tests.metric.isin(["airtime_per_robot_s_per_s", "pdr_2", "lat_p95_ms_3"])) & (tests.scenario == "S1")]
+    if not key.empty:
+        lines += ["## Paired tests, S1 (ACES-V2 vs. others)", "",
+                  "| Robots | Versus | Metric | Relative difference | Holm p |", "|---|---|---|---|---|"]
+        for _, r in key.sort_values(["setting", "metric", "versus"]).iterrows():
+            lines.append(f"| {r.setting} | {r.versus} | {METRICS[r.metric][0]} | {r.relative_diff:+.1%} | {r.p_holm:.3g} |")
+        lines.append("")
+    lines += ["## Notes", "",
+              "- A1-A3 coincide with ACES-V2 when there is no attack: hysteresis and the governor only act when "
+              "the threat score moves, and the receiver policy only acts on forged low-level frames "
+              "(its effect is shown formally in `verification/RESULTS.md`, not in the simulation).",
+              "- A3 (no governor) is identical to ACES-V2 in every scenario: escalation adds 1-10 bytes per frame, "
+              "which never reaches the default budget (10 % of mission bytes); in Figure F6 the A3 line is hidden "
+              "under ACES-V2. A tight budget does cap escalation (tests/test_simulation.py).",
+              "- B1-B3 have no adaptive levels; their 'Level 3' share is 100 % by definition.",
+              "- Critical-message latency includes waiting for an EDHOC session with a robot that has just come "
+              "into range (8 X25519 operations at 36.6 ms on an 80 MHz Cortex-M4).", ""]
+    with open(os.path.join(HERE, "RESULTS.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+def main():
+    df = load()
+    df["setting"] = [r[SETTING[r.scenario]] for _, r in df.iterrows()]
+    summ = summarise(df)
+    tests = paired_tests(df)
+    figure(summ, "S1", ["airtime_per_robot_s_per_s", "sec_share_of_bytes", "pdr_2", "lat_p95_ms_2"], MAIN, "F1_S1_main")
+    figure(summ, "S1", ["pdr_3", "lat_p95_ms_3", "energy_per_delivered_mJ", "handshakes_per_robot_min"], MAIN, "F2_S1_critical_energy")
+    figure(summ, "S1", ["airtime_per_robot_s_per_s", "share_L3_cls2"],
+           ["ACES-V2", "A1 no hysteresis", "A3 no governor", "A4 fixed L2"], "F3_S1_ablations")
+    figure(summ, "S2", ["pdr_2", "pdr_3", "lat_p95_ms_2", "lat_p95_ms_3"], MAIN, "F4_S2_loss")
+    figure(summ, "S4", ["mean_tau", "share_L3_cls1", "pdr_2", "airtime_per_robot_s_per_s"],
+           ["ACES-V2", "B1 EDHOC+OSCORE", "B3 Static Ascon L3", "B4 Q-learning"], "F5_S4_dos")
+    figure(summ, "S4", ["level_switches", "share_L3_cls1"], ["ACES-V2", "A1 no hysteresis", "A3 no governor"],
+           "F6_S4_dos_ablations")
+    figure(summ, "S5", ["mean_tau", "share_L3_cls1", "pdr_2"], ["ACES-V2", "B1 EDHOC+OSCORE", "B3 Static Ascon L3"],
+           "F7_S5_jamming")
+    figure(summ, "S7", ["handshakes_per_robot_min", "pdr_3", "lat_p95_ms_3"],
+           ["ACES-V2", "B1 EDHOC+OSCORE", "B3 Static Ascon L3"], "F9_S7_mobility", categorical=True)
+    level_shares(df)
+    report(summ, tests)
+    print("written:", sorted(os.listdir(FIG)))
+
+
+if __name__ == "__main__":
+    main()

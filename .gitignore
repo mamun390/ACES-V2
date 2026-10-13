@@ -42,3 +42,7 @@ build_perfect_pdfs.py
 # Attack datasets (IEEE DataPort / Kaggle, login required; not redistributed)
 data/attacks/*/*
 !data/attacks/*/.gitkeep
+
+# Experiment run log and timing marker
+results_run.log
+results/data/.started
