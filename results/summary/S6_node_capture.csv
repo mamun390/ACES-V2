@@ -1,0 +1,31 @@
+mission,protocol,class,mean_backward_window_s,exposed_messages,share_of_robot_traffic
+Drone flight (25 min),ACES-V2,Routine,647.1,7018,0.4347
+Drone flight (25 min),ACES-V2,Coordination,260.7,1.129e+04,0.1771
+Drone flight (25 min),ACES-V2,Critical,29.68,0.548,0.02312
+Drone flight (25 min),B1 EDHOC+OSCORE,Routine,750,8078,0.5033
+Drone flight (25 min),B1 EDHOC+OSCORE,Coordination,750,3.236e+04,0.5033
+Drone flight (25 min),B1 EDHOC+OSCORE,Critical,750,11.95,0.5033
+Drone flight (25 min),B2 X25519+ChaCha20,Routine,750,7792,0.5033
+Drone flight (25 min),B2 X25519+ChaCha20,Coordination,750,3.117e+04,0.5033
+Drone flight (25 min),B2 X25519+ChaCha20,Critical,750,11.7,0.5033
+Drone flight (25 min),B3 Static Ascon L3,Routine,29.68,364.8,0.02312
+Drone flight (25 min),B3 Static Ascon L3,Coordination,29.68,1460,0.02312
+Drone flight (25 min),B3 Static Ascon L3,Critical,29.68,0.5505,0.02312
+Drone flight (25 min),B4 Q-learning,Routine,613.6,6688,0.4124
+Drone flight (25 min),B4 Q-learning,Coordination,613.6,2.684e+04,0.4124
+Drone flight (25 min),B4 Q-learning,Critical,607.1,9.775,0.4081
+Ground robot shift (12 h),ACES-V2,Routine,1755,1.894e+04,0.04074
+Ground robot shift (12 h),ACES-V2,Coordination,299.4,1.294e+04,0.007047
+Ground robot shift (12 h),ACES-V2,Critical,30.07,0.5541,0.0008118
+Ground robot shift (12 h),B1 EDHOC+OSCORE,Routine,2.16e+04,2.312e+05,0.5001
+Ground robot shift (12 h),B1 EDHOC+OSCORE,Coordination,2.16e+04,9.26e+05,0.5001
+Ground robot shift (12 h),B1 EDHOC+OSCORE,Critical,2.16e+04,342.1,0.5001
+Ground robot shift (12 h),B2 X25519+ChaCha20,Routine,2.16e+04,2.23e+05,0.5001
+Ground robot shift (12 h),B2 X25519+ChaCha20,Coordination,2.16e+04,8.919e+05,0.5001
+Ground robot shift (12 h),B2 X25519+ChaCha20,Critical,2.16e+04,334.9,0.5001
+Ground robot shift (12 h),B3 Static Ascon L3,Routine,30.07,368.9,0.0008118
+Ground robot shift (12 h),B3 Static Ascon L3,Coordination,30.07,1476,0.0008118
+Ground robot shift (12 h),B3 Static Ascon L3,Critical,30.07,0.5567,0.0008118
+Ground robot shift (12 h),B4 Q-learning,Routine,1649,1.788e+04,0.03828
+Ground robot shift (12 h),B4 Q-learning,Coordination,1649,7.174e+04,0.03828
+Ground robot shift (12 h),B4 Q-learning,Critical,1628,26.08,0.03781
