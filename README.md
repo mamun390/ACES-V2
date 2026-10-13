@@ -20,7 +20,7 @@ protocol/        ACES-V2 reference implementation (Ascon-AEAD128, EDHOC method 3
 tests/           test suite incl. official Ascon KATs, RFC 7748 vectors, RFC 9529 EDHOC trace and lakers interop
 verification/    ProVerif models (handshake.pv, record.pv), results, controller exhaustive check
 simulation/      discrete-event swarm simulator               (planned)
-comparison/      baselines B1-B4 and ablations                (planned)
+                 protocol profiles: ACES-V2, baselines B1-B4, ablations A1-A4 (simulation/protocols.py)
 results/         raw results, statistics, figures             (planned)
 paper/           manuscript                                    (planned)
 ```
