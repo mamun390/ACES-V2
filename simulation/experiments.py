@@ -35,6 +35,13 @@ SCENARIOS = {
            [{"n_robots": 25, "n_attackers": 2, "dos_rate": r} for r in (0.0, 20.0, 50.0, 100.0)], 30),
     "S5": ("Jamming: noise-floor rise inside a 300 m disk", ["ACES-V2", "B1 EDHOC+OSCORE", "B3 Static Ascon L3"],
            [{"n_robots": 25, "jam_rise_db": j, "jam_radius": 300.0} for j in (0.0, 10.0, 20.0)], 30),
+    "S8": ("Ground robots: slow mobility, communication-subsystem energy", MAIN,
+           [{"n_robots": n, "mobility": "rwp", "speed": (0.5, 2.0)} for n in (25, 50)], 30),
+    "S9": ("Sensitivity: path-loss exponent, position rate, density (25 robots)",
+           ["ACES-V2", "B1 EDHOC+OSCORE", "B3 Static Ascon L3"],
+           [{"n_robots": 25, "path_loss_exp": x} for x in (2.0, 3.0)]
+           + [{"n_robots": 25, "pos_rate": r} for r in (5.0, 20.0)]
+           + [{"n_robots": 25, "mean_neighbours": k} for k in (4.0, 10.0)], 20),
     "S7": ("Mobility: static, random waypoint slow/fast, flocking", ["ACES-V2", "B1 EDHOC+OSCORE", "B3 Static Ascon L3"],
            [{"n_robots": 25, "mobility": "static"},
             {"n_robots": 25, "mobility": "rwp", "speed": (2.0, 8.0)},
@@ -42,7 +49,9 @@ SCENARIOS = {
             {"n_robots": 25, "mobility": "flock", "speed": (4.0, 8.0)}], 30),
 }
 
-CONFIG_KEYS = ["n_robots", "extra_loss", "n_attackers", "dos_rate", "jam_rise_db", "mobility", "speed"]
+CONFIG_KEYS = ["n_robots", "extra_loss", "n_attackers", "dos_rate", "jam_rise_db", "mobility", "speed",
+               "path_loss_exp", "pos_rate", "mean_neighbours"]
+DEFAULTS = {k: getattr(SimConfig(), k) for k in CONFIG_KEYS}
 
 
 def run_one(scenario, protocol, overrides, seed):
@@ -58,8 +67,18 @@ def run_one(scenario, protocol, overrides, seed):
     return row
 
 
+def _norm(k, v):
+    if isinstance(v, tuple):
+        v = "-".join(map(str, v))
+    try:
+        return str(float(v))
+    except (TypeError, ValueError):
+        return str(v)
+
+
 def key_of(row):
-    return (row["protocol"], str(row["seed"]), *[str(row[k]) for k in CONFIG_KEYS])
+    """Run identity; columns missing from older CSV files take their default value."""
+    return (row["protocol"], str(row["seed"]), *[_norm(k, row.get(k, DEFAULTS[k])) for k in CONFIG_KEYS])
 
 
 def run_scenario(name, seeds, workers):

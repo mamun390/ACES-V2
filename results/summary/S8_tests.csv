@@ -1,0 +1,25 @@
+n_robots,versus,metric,relative_diff,p,p_holm
+25,B1 EDHOC+OSCORE,active_mW,0.01395,8.326e-07,2.498e-06
+25,B1 EDHOC+OSCORE,total_mW,-0.002752,1.863e-09,4.47e-08
+25,B1 EDHOC+OSCORE,energy_per_delivered_mJ,0.01945,1.863e-09,4.47e-08
+25,B2 X25519+ChaCha20,active_mW,-0.09257,1.863e-09,4.47e-08
+25,B2 X25519+ChaCha20,total_mW,0.002621,1.863e-09,4.47e-08
+25,B2 X25519+ChaCha20,energy_per_delivered_mJ,-0.1138,1.863e-09,4.47e-08
+25,B3 Static Ascon L3,active_mW,-0.03221,1.863e-09,4.47e-08
+25,B3 Static Ascon L3,total_mW,0.0001927,0.01366,0.02733
+25,B3 Static Ascon L3,energy_per_delivered_mJ,-0.03801,1.863e-09,4.47e-08
+25,B4 Q-learning,active_mW,0.09491,1.863e-09,4.47e-08
+25,B4 Q-learning,total_mW,0.001098,3.725e-09,4.47e-08
+25,B4 Q-learning,energy_per_delivered_mJ,0.1124,1.863e-09,4.47e-08
+50,B1 EDHOC+OSCORE,active_mW,0.01344,1.863e-09,4.47e-08
+50,B1 EDHOC+OSCORE,total_mW,-0.003191,1.863e-09,4.47e-08
+50,B1 EDHOC+OSCORE,energy_per_delivered_mJ,0.02147,1.863e-09,4.47e-08
+50,B2 X25519+ChaCha20,active_mW,-0.09454,1.863e-09,4.47e-08
+50,B2 X25519+ChaCha20,total_mW,0.002386,1.863e-09,4.47e-08
+50,B2 X25519+ChaCha20,energy_per_delivered_mJ,-0.1218,1.863e-09,4.47e-08
+50,B3 Static Ascon L3,active_mW,-0.03138,1.863e-09,4.47e-08
+50,B3 Static Ascon L3,total_mW,0.0002015,0.03098,0.03098
+50,B3 Static Ascon L3,energy_per_delivered_mJ,-0.04172,1.863e-09,4.47e-08
+50,B4 Q-learning,active_mW,0.09316,1.863e-09,4.47e-08
+50,B4 Q-learning,total_mW,0.000803,1.863e-09,4.47e-08
+50,B4 Q-learning,energy_per_delivered_mJ,0.1168,1.863e-09,4.47e-08

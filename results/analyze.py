@@ -11,6 +11,8 @@ import os
 
 import matplotlib
 
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")   # reproducible PDF metadata
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
@@ -57,7 +59,8 @@ XLABEL = {"S1": "Swarm size (robots)", "S2": "Added burst loss", "S4": "Forged f
 def load():
     frames = []
     for f in sorted(glob.glob(os.path.join(DATA, "S*.csv"))):
-        frames.append(pd.read_csv(f))
+        if os.path.basename(f)[:-4] in SETTING:          # S8/S9 have their own scripts
+            frames.append(pd.read_csv(f))
     df = pd.concat(frames, ignore_index=True)
     df["mobility_label"] = df["mobility"] + np.where(df["mobility"] == "rwp", " " + df["speed"].astype(str) + " m/s", "")
     return df
@@ -277,6 +280,25 @@ def report(summ, tests):
         for _, r in key.sort_values(["setting", "metric", "versus"]).iterrows():
             lines.append(f"| {r.setting} | {r.versus} | {METRICS[r.metric][0]} | {r.relative_diff:+.1%} | {r.p_holm:.3g} |")
         lines.append("")
+    extra = [("S6_node_capture.csv", "S6 Node capture (analytical, from S1 reception rates; `results/node_capture.py`)",
+              lambda d: d.assign(**{"window (s)": d.mean_backward_window_s.round(0),
+                                    "exposed (% of the robot's received traffic)": (d.share_of_robot_traffic * 100).round(1)})
+              [["mission", "protocol", "class", "window (s)", "exposed (% of the robot's received traffic)"]]),
+             ("S8_energy.csv", "S8 Ground robots, communication-subsystem energy (`results/energy_ground.py`)",
+              lambda d: d.assign(**{"active power (mW)": d.active_mW.round(2), "total power incl. idle listening (mW)": d.total_mW.round(2),
+                                    "lifetime on 2xAA (h)": d.lifetime_h.round(1), "energy per delivered (mJ)": d.energy_per_delivered_mJ.round(3)})
+              [["n_robots", "protocol", "active power (mW)", "total power incl. idle listening (mW)", "lifetime on 2xAA (h)", "energy per delivered (mJ)"]]),
+             ("S9_sensitivity.csv", "S9 Sensitivity: ACES-V2 relative to baselines (`results/sensitivity.py`)",
+              lambda d: d.assign(**{"ACES-V2 vs baseline (%)": (d.mean_relative_diff * 100).round(2), "p": d.p.map(lambda v: f"{v:.2g}")})
+              [["setting", "versus", "metric", "ACES-V2 vs baseline (%)", "p"]])]
+    for fname, title, view in extra:
+        path = os.path.join(SUMMARY, fname)
+        if not os.path.exists(path):
+            continue
+        d = view(pd.read_csv(path))
+        lines += [f"## {title}", "", "| " + " | ".join(d.columns) + " |", "|---" * len(d.columns) + "|"]
+        lines += ["| " + " | ".join(str(v) for v in r) + " |" for r in d.itertuples(index=False)]
+        lines.append("")
     lines += ["## Notes", "",
               "- A1-A3 coincide with ACES-V2 when there is no attack: hysteresis and the governor only act when "
               "the threat score moves, and the receiver policy only acts on forged low-level frames "
@@ -286,7 +308,11 @@ def report(summ, tests):
               "under ACES-V2. A tight budget does cap escalation (tests/test_simulation.py).",
               "- B1-B3 have no adaptive levels; their 'Level 3' share is 100 % by definition.",
               "- Critical-message latency includes waiting for an EDHOC session with a robot that has just come "
-              "into range (8 X25519 operations at 36.6 ms on an 80 MHz Cortex-M4).", ""]
+              "into range (8 X25519 operations at 36.6 ms on an 80 MHz Cortex-M4).",
+              "- S8: on the CC2420 receiving draws more current (18.8 mA) than transmitting (17.4 mA), so with an "
+              "always-on radio total power barely depends on the protocol; active energy is the meaningful comparison.",
+              "- Paired tests compare runs with the same seed; confidence intervals of independent means can overlap "
+              "while paired differences are significant.", ""]
     with open(os.path.join(HERE, "RESULTS.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 

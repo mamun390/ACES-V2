@@ -93,5 +93,8 @@ class SimConfig:
     jam_rise_db: float = 0.0          # noise-floor rise inside the jamming disk
     jam_radius: float = 0.0
     downgrade_attempts: float = 0.0   # relabel/forge attempts per second
+    # sensitivity parameters
+    path_loss_exp: float = PATH_LOSS_EXP
+    pos_rate: float = 10.0            # coordination (position) messages per second per robot
     seed: int = 1
     extra: dict = field(default_factory=dict)

@@ -4,7 +4,7 @@
 
 Research project targeting *PLOS ONE*. ACES-V2 adapts link security per message (three levels) using battery state, message priority and observed threat. It is built only on standardised primitives: X25519/EDHOC (RFC 9528) and Ascon-AEAD128 (NIST SP 800-232).
 
-**Status:** data collection complete; protocol, EDHOC and formal verification complete (182 tests; ProVerif: all properties proved); simulation complete: 4,020 runs, results in results/RESULTS.md
+**Status:** data collection complete; protocol, EDHOC and formal verification complete (190 tests; ProVerif: all properties proved; BAN derivation); simulation complete: 4,680 runs (S1-S9), results in results/RESULTS.md
 
 ## Proposal
 
@@ -35,10 +35,13 @@ python -m pytest
 ## Running the experiments
 
 ```bash
-python -m simulation.experiments --list          # scenarios S1, S2, S4, S5, S7
-python -m simulation.experiments S1 S2 S4 S5 S7   # resumable; 8 workers by default
+python -m simulation.experiments --list          # scenarios S1, S2, S4, S5, S7, S8, S9
+python -m simulation.experiments S1 S2 S4 S5 S7 S8 S9   # resumable; 8 workers by default
 python -m simulation.progress                     # progress bar and time left
-python results/analyze.py                         # statistics, figures, RESULTS.md
+python results/node_capture.py                    # S6 node capture (analytical)
+python results/energy_ground.py                   # S8 ground-robot energy
+python results/sensitivity.py                     # S9 sensitivity
+python results/analyze.py                         # statistics, figures, RESULTS.md (run last)
 ```
 
 ## Formal verification
@@ -48,7 +51,7 @@ python verification/run_proverif.py --proverif /path/to/proverif   # ProVerif 2.
 python verification/controller_invariant_check.py
 ```
 
-Results: [`verification/RESULTS.md`](verification/RESULTS.md), [`verification/CONTROLLER_RESULTS.md`](verification/CONTROLLER_RESULTS.md).
+Results: [`verification/RESULTS.md`](verification/RESULTS.md), [`verification/CONTROLLER_RESULTS.md`](verification/CONTROLLER_RESULTS.md), BAN-logic derivation: [`verification/ban_derivation.md`](verification/ban_derivation.md).
 
 ## Reproducing the data
 

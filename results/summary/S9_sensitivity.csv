@@ -1,0 +1,29 @@
+setting,versus,metric,n,mean_relative_diff,ci95,p
+Baseline,B1 EDHOC+OSCORE,airtime_per_robot_s_per_s,20,0.02938,0.001424,1.907e-06
+Baseline,B1 EDHOC+OSCORE,pdr_2,20,-0.01039,0.007432,0.01362
+Baseline,B3 Static Ascon L3,airtime_per_robot_s_per_s,20,-0.03427,0.001031,1.907e-06
+Baseline,B3 Static Ascon L3,pdr_2,20,0.0085,0.007745,0.06372
+Path-loss exponent 2,B1 EDHOC+OSCORE,airtime_per_robot_s_per_s,20,0.03169,0.0009269,1.907e-06
+Path-loss exponent 2,B1 EDHOC+OSCORE,pdr_2,20,-0.008971,0.002009,3.815e-06
+Path-loss exponent 2,B3 Static Ascon L3,airtime_per_robot_s_per_s,20,-0.03367,0.0006419,1.907e-06
+Path-loss exponent 2,B3 Static Ascon L3,pdr_2,20,0.005511,0.002341,0.0003948
+Path-loss exponent 3,B1 EDHOC+OSCORE,airtime_per_robot_s_per_s,20,0.03069,0.001076,1.907e-06
+Path-loss exponent 3,B1 EDHOC+OSCORE,pdr_2,20,-0.006101,0.008295,0.3683
+Path-loss exponent 3,B3 Static Ascon L3,airtime_per_robot_s_per_s,20,-0.03306,0.001231,1.907e-06
+Path-loss exponent 3,B3 Static Ascon L3,pdr_2,20,0.01371,0.0098,0.008308
+Position rate 5 Hz,B1 EDHOC+OSCORE,airtime_per_robot_s_per_s,20,0.01473,0.001818,1.907e-06
+Position rate 5 Hz,B1 EDHOC+OSCORE,pdr_2,20,-0.007141,0.003082,6.294e-05
+Position rate 5 Hz,B3 Static Ascon L3,airtime_per_robot_s_per_s,20,-0.04814,0.001544,1.907e-06
+Position rate 5 Hz,B3 Static Ascon L3,pdr_2,20,0.004841,0.004363,0.06372
+Position rate 20 Hz,B1 EDHOC+OSCORE,airtime_per_robot_s_per_s,20,0.03823,0.001685,1.907e-06
+Position rate 20 Hz,B1 EDHOC+OSCORE,pdr_2,20,-0.02041,0.009243,0.0005856
+Position rate 20 Hz,B3 Static Ascon L3,airtime_per_robot_s_per_s,20,-0.02199,0.001691,1.907e-06
+Position rate 20 Hz,B3 Static Ascon L3,pdr_2,20,0.007898,0.009478,0.1054
+4 neighbours,B1 EDHOC+OSCORE,airtime_per_robot_s_per_s,20,0.03013,0.001082,1.907e-06
+4 neighbours,B1 EDHOC+OSCORE,pdr_2,20,-0.009639,0.008404,0.01718
+4 neighbours,B3 Static Ascon L3,airtime_per_robot_s_per_s,20,-0.03361,0.0005893,1.907e-06
+4 neighbours,B3 Static Ascon L3,pdr_2,20,0.009241,0.007402,0.02148
+10 neighbours,B1 EDHOC+OSCORE,airtime_per_robot_s_per_s,20,0.02876,0.001388,1.907e-06
+10 neighbours,B1 EDHOC+OSCORE,pdr_2,20,-0.00775,0.006333,0.007296
+10 neighbours,B3 Static Ascon L3,airtime_per_robot_s_per_s,20,-0.03079,0.001451,1.907e-06
+10 neighbours,B3 Static Ascon L3,pdr_2,20,0.01221,0.00565,4.768e-05

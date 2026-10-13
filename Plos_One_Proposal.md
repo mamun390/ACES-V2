@@ -4,7 +4,7 @@
 **Target journal:** PLOS ONE (Computer and Information Science; Engineering and Technology)
 **Alternative venue:** IEEE Internet of Things Journal
 **Planned duration:** 16 weeks (4 months) to submission
-**Version date:** 13 October 2026 (H1 reframed to airtime and latency)
+**Version date:** 13 October 2026 (H1 reframed to airtime and latency; results to date added)
 **Author(s):** [Name, Affiliation]. **Supervisor:** [Name, Affiliation]
 
 ---
@@ -20,6 +20,31 @@ Multi-robot systems such as drone swarms and warehouse fleets exchange coordinat
 - a **denial-of-sleep governor** that bounds how much airtime and energy an attacker can force the swarm to spend.
 
 The security properties will be verified in ProVerif. Performance will be evaluated with a discrete-event swarm simulation (N = 10–100 robots) calibrated with real flight logs, real drone energy data, radio datasheets and published cryptographic benchmarks. ACES-V2 will be compared with EDHOC+OSCORE, X25519+ChaCha20-Poly1305, static Ascon-AEAD128 and a Q-learning adaptive scheme. All code, models and data will be released openly.
+
+## Results to Date (13 October 2026)
+
+All parts except the manuscript are complete and public in the project repository (`results/RESULTS.md`, `verification/RESULTS.md`). Simulation results are means over 30–50 seeds with 95 % confidence intervals and paired Wilcoxon tests, Holm-corrected.
+
+| Item | Result |
+|---|---|
+| Implementation | Ascon-AEAD128, EDHOC method 3 (byte-exact with RFC 9529, interoperable with lakers), framing, replay window, policy, controller, threat estimator, governor; 190 automated tests, reproducible from a fresh clone |
+| Formal verification | BAN-logic derivation of goals G1–G4 (`verification/ban_derivation.md`); ProVerif proves session-key secrecy, forward secrecy, agreement, payload secrecy, authenticity and "no critical message below Level 3", even with every Level-1 key leaked; removing per-level keys or the receiver policy produces attacks |
+| Controller check | Safety invariant and monotonicity hold on all 1,030,301 grid points (after replacing the Mamdani controller, which failed at 636 points) |
+| Airtime (S1) | ACES-V2 uses 3.3 % less airtime than static Level 3 (B3) and about 11 % less than X25519+ChaCha20 (B2), at every swarm size 10–100 (p < 10⁻¹³); it uses 2.9 % more than EDHOC+OSCORE (B1), which carries 64-bit tags on all traffic |
+| Critical traffic (S1) | No critical message is ever sent below Level 3; the Q-learning baseline (B4) sends about 92 % of critical commands at Level 1. Critical delivery and latency do not differ significantly from B3 |
+| Denial of sleep (S4) | The threat score rises with attack intensity and ACES-V2 escalates gradually (routine traffic at Level 3: 0 % → 37 %) at almost no airtime cost; hysteresis cuts level switching by 13–37 % |
+| Jamming (S5) | PHY-only evidence does not trigger escalation, as designed |
+| Node capture (S6) | Exposure of a captured robot's critical traffic is limited to a ~30 s window (≈2 % of its critical traffic in a 25-min flight) versus ≈50 % for sessions without re-keying (B1, B2) |
+| Ground-robot energy (S8) | Active communication energy is 3.2 % lower than B3 and energy per delivered message 3.8–4.2 % lower; with an always-on radio, idle listening dominates (≈46 of 57 mW), so battery lifetime is the same (≈132 h) for all protocols |
+| Sensitivity (S9) | The conclusions hold when path loss (exponent 2–3), position rate (5–20 Hz) or density (4–10 neighbours) change: ACES-V2 always uses 2.2–4.8 % less airtime than B3 and 1.5–3.8 % more than B1; delivery differences stay within ±2 % |
+
+**Hypothesis outcomes.**
+- **H1: supported.** Airtime falls by 3.3 % against B3, with a small but significant delivery gain in dense swarms (+0.8 % at 100 robots) and no significant increase in critical latency. The airtime advantage over B3 is modest, and ACES-V2 uses more airtime than OSCORE.
+- **H1b: partly supported.** Active energy falls, but battery lifetime does not change unless the radio is duty-cycled.
+- **H2: supported**, formally (ProVerif) and in simulation.
+- **H3: partly supported.** Escalation costs so little airtime that the governor's default budget is never reached; the governor's cap is verified separately with a tight budget.
+
+No numerical effect-size thresholds were fixed before the main runs (the pilot step of Section 6.8 was not carried out), so results are reported as effect sizes with confidence intervals and corrected p-values.
 
 ---
 
@@ -55,7 +80,7 @@ Security therefore costs mainly **bytes on air** (tags, sequence numbers, header
 - **H2 (downgrade safety).** Under active downgrade attacks, the number of critical messages accepted below Level 3 is zero. This is verified formally and confirmed empirically.
 - **H3 (denial-of-sleep).** Under a sustained denial-of-sleep attack, the extra airtime and energy ACES-V2 spends are bounded by the governor's budget, and delivery ratio and communication energy degrade less than with an unbounded adaptive scheme (ablation without the governor).
 
-Numerical effect-size thresholds for H1 and H3 will be fixed after a pilot run (Week 9) and written into the analysis plan before the main experiments.
+Outcomes are summarised in *Results to Date* above.
 
 ---
 

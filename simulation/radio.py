@@ -17,8 +17,9 @@ def mw_to_dbm(mw):
     return 10.0 * np.log10(np.maximum(mw, 1e-30))
 
 
-def path_loss_db(d):
-    return P.PL0_DB + 10.0 * P.PATH_LOSS_EXP * np.log10(np.maximum(d, 1.0))
+def path_loss_db(d, n: float = None):
+    n = P.PATH_LOSS_EXP if n is None else n
+    return P.PL0_DB + 10.0 * n * np.log10(np.maximum(d, 1.0))
 
 
 def ber(sinr_linear):
@@ -33,17 +34,17 @@ def prr(sinr_linear, frame_bytes: int):
     return (1.0 - ber(sinr_linear)) ** (8 * frame_bytes)
 
 
-def mean_prr_at(d: float, frame_bytes: int = 100) -> float:
-    rx = P.TX_POWER_DBM - path_loss_db(d)
+def mean_prr_at(d: float, frame_bytes: int = 100, n: float = None) -> float:
+    rx = P.TX_POWER_DBM - path_loss_db(d, n)
     return float(prr(dbm_to_mw(rx) / dbm_to_mw(P.NOISE_FLOOR_DBM), frame_bytes)[0])
 
 
-def comm_range(frame_bytes: int = 100, target: float = 0.9) -> float:
+def comm_range(frame_bytes: int = 100, target: float = 0.9, n: float = None) -> float:
     """Largest distance at which the mean PRR (no interference, no shadowing) is >= target."""
     lo, hi = 1.0, 5000.0
     for _ in range(60):
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if mean_prr_at(mid, frame_bytes) >= target else (lo, mid)
+        lo, hi = (mid, hi) if mean_prr_at(mid, frame_bytes, n) >= target else (lo, mid)
     return lo
 
 

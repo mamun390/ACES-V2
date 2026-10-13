@@ -19,6 +19,8 @@ import os
 
 import matplotlib
 
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")   # reproducible PDF metadata
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402

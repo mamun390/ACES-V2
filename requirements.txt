@@ -1,5 +1,7 @@
 numpy
 pandas
+scipy
+matplotlib
 pyulog
 cryptography
 pytest

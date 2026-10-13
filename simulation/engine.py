@@ -8,6 +8,7 @@ Security       : per-frame overhead and AEAD time from the profile, EDHOC handsh
                  real unicast frames with X25519 CPU time, level choice per message.
 Attacks        : forged-frame injection (denial of sleep), jamming, downgrade attempts.
 """
+import dataclasses
 import heapq
 import itertools
 from collections import Counter, defaultdict, deque
@@ -55,7 +56,11 @@ class Simulation:
         self.rng = np.random.default_rng(cfg.seed)
         self.n = cfg.n_robots
         self.na = cfg.n_attackers
-        self.R = radio.comm_range(100)
+        self.ple = cfg.path_loss_exp
+        if cfg.pos_rate != 10.0:
+            cfg.streams = tuple(dataclasses.replace(s, rate=cfg.pos_rate) if s.name == "GLOBAL_POSITION_INT" else s
+                                for s in cfg.streams)
+        self.R = radio.comm_range(100, n=self.ple)
         cfg.comm_range = self.R
         side = mobility.arena_side(self.n, self.R, cfg.mean_neighbours)
         self.mob = mobility.MODELS[cfg.mobility](self.n, side, cfg.speed, self.rng)
@@ -96,7 +101,7 @@ class Simulation:
         self.pos = pos
         d = np.linalg.norm(pos[:, None, :] - pos[None, :, :], axis=2)
         self.dist = d
-        self.mean_rx_dbm = P.TX_POWER_DBM - radio.path_loss_db(d)
+        self.mean_rx_dbm = P.TX_POWER_DBM - radio.path_loss_db(d, self.ple)
         noise = np.full(len(pos), P.NOISE_FLOOR_DBM)
         if self.cfg.jam_rise_db > 0:
             inside = np.linalg.norm(pos - self.jammer, axis=1) < self.cfg.jam_radius
@@ -334,7 +339,7 @@ class Simulation:
             self.start_csma(i)
             return
         if ok.size and ok[0]:                        # unicast delivered; ACK
-            ack_ok = self.rng.random() < radio.mean_prr_at(self.dist[f.src, f.dst], P.ACK_BYTES)
+            ack_ok = self.rng.random() < radio.mean_prr_at(self.dist[f.src, f.dst], P.ACK_BYTES, self.ple)
             self.deliver(f, f.intended)
             if ack_ok:
                 node.queue.popleft()
