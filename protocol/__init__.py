@@ -10,6 +10,8 @@ Modules:
   threat      evidence fusion and EWMA threat score
   governor    denial-of-sleep bounds
   session     sealing/opening frames on a link
+  cbor        minimal CBOR for EDHOC
+  edhoc       EDHOC method 3 (RFC 9528), suites 0 (X25519) and 2 (P-256)
 """
 from .constants import LEVELS
 from .session import RejectError, Session

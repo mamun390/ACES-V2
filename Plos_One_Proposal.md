@@ -292,7 +292,7 @@ The safety invariant "L_final ≥ MinLevel(type)" and the hysteresis behaviour a
 - **Reference implementation:** Python.
     - Ascon-AEAD128: reference implementation (pyascon), validated against official test vectors.
     - X25519: the `cryptography` library, validated against RFC 7748 vectors.
-    - EDHOC: an existing implementation with Python bindings (e.g., lakers) if suitable; otherwise a minimal implementation validated against the RFC 9529 traces.
+    - EDHOC: own implementation of method 3 (static DH), cipher suites 0 (X25519) and 2 (P-256). Verified byte-for-byte against the RFC 9529 Section 3 trace and interoperable in both roles with the independent lakers implementation. With X25519 and one-byte identifiers the handshake is 101 bytes (37 + 45 + 19).
 - **Simulator:** discrete-event (SimPy), with a mobility module and a radio-channel module.
 - **Hardware track (decision required in Week 1):**
     - **Track A (hardware available):** measure Ascon, X25519 and Ed25519 timing and current on an STM32 Cortex-M4 board with a power monitor, and use the measurements for calibration.
@@ -407,7 +407,7 @@ Negative or smaller-than-expected airtime or energy savings will be reported hon
 
 | Risk | Mitigation |
 |---|---|
-| No suitable Python EDHOC library | Minimal own implementation validated against RFC 9529 traces |
+| No suitable Python EDHOC library | Resolved: lakers supports only P-256, so EDHOC method 3 was implemented directly and validated against RFC 9529 and lakers |
 | ProVerif does not terminate on the full model | Split into handshake and record-layer models; abstract the EDHOC handshake using prior proofs |
 | No hardware available | Track B calibration, clearly labelled; limitations section |
 | Airtime savings smaller than expected | Report honestly; strengthen the attack-resilience and safety contributions (C2, C3) |
