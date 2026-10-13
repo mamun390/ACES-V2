@@ -1,0 +1,6 @@
+log_id,hardware,duration_s,battery_voltage_mean_V,battery_current_mean_A,electrical_power_mean_W,electrical_power_p95_W,discharged_mAh,capacity_mAh,horizontal_speed_mean_mps,horizontal_speed_max_mps,vehicle_commands_total,vehicle_commands_external,external_commands_per_min
+4a2efc32-a6a6-438c-9b0d-b2f2cbe9253a,PX4_FMU_V5,748.700,23.705,22.201,526.597,706.666,-1.000,9000.000,5.764,10.147,7288.000,9.000,0.721
+5bc87532-ea45-4bcb-a34a-882313501516,AUTERION_FMU_V6X,524.900,83.524,164.542,13735.039,15742.406,23705.973,0.000,1.198,5.004,,,
+81d1bef7-00cd-4abc-a1de-ca8539f06910,PX4_FMU_V6X,466.700,21.320,30.899,656.576,808.810,4041.846,0.000,0.891,2.552,4.000,2.000,0.257
+8db601c1-97b8-4a1e-9a9c-5495be304e77,CUAV_NORA,363.200,,,,,18.720,0.000,3.111,5.103,21.000,6.000,0.991
+f181f850-0cfb-4ab5-bf0d-b7e080918a3a,PDW_STACK_FC_V2,335.000,29.390,21.239,620.757,1040.520,1975.928,0.000,7.437,20.410,6.000,6.000,1.075

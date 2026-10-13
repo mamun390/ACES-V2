@@ -1,0 +1,6 @@
+log_id,log_date,duration_s,mav_type,airframe_name,sys_hw,ver_sw_release,flight_modes,description,download_url
+f181f850-0cfb-4ab5-bf0d-b7e080918a3a,2026-10-09,335,Quadrotor,,PDW_STACK_FC_V2,v1.15.3 255,"[1, 2, 15]",,https://cdn.logs.px4.io/f181f850-0cfb-4ab5-bf0d-b7e080918a3a.ulg
+5bc87532-ea45-4bcb-a34a-882313501516,2026-10-09,524,Quadrotor,,AUTERION_FMU_V6X,v1.17.0 0,"[1, 2, 15]",,https://cdn.logs.px4.io/5bc87532-ea45-4bcb-a34a-882313501516.ulg
+4a2efc32-a6a6-438c-9b0d-b2f2cbe9253a,2026-10-09,748,Quadrotor,Generic Quadcopter,PX4_FMU_V5,v1.15.4 0,"[18, 3, 4, 14]",,https://cdn.logs.px4.io/4a2efc32-a6a6-438c-9b0d-b2f2cbe9253a.ulg
+81d1bef7-00cd-4abc-a1de-ca8539f06910,2026-10-09,466,Quadrotor,Generic Quadcopter,PX4_FMU_V6X,v1.15.4 255,"[1, 2, 14]",,https://cdn.logs.px4.io/81d1bef7-00cd-4abc-a1de-ca8539f06910.ulg
+8db601c1-97b8-4a1e-9a9c-5495be304e77,2026-10-09,363,Quadrotor,Generic Quadcopter,CUAV_NORA,v1.14.4 0,"[3, 4, 5]",,https://cdn.logs.px4.io/8db601c1-97b8-4a1e-9a9c-5495be304e77.ulg

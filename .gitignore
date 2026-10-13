@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build leftovers
+_temp_print.html
+mdpdf.log
+ACES-V2_Scope_Review_extracted.txt
+
+# Third-party copyrighted files (links and download script are provided instead)
+papers/
+data/datasheets/
+data/standards/
+data/reference_papers/
+data/crypto_benchmarks/*.html
+data/crypto_benchmarks/ascon-c_README.md
+
+# Large raw datasets (fetch with: python data/scripts/download_data.py)
+data/px4_logs/*.ulg
+data/drone_energy_dji_m100/flights.zip
+data/drone_energy_dji_m100/flights/
+data/drone_energy_dji_m100/README.txt
+data/traffic_mavlink/*.xml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
