@@ -4,7 +4,7 @@
 
 Research project targeting *PLOS ONE*. ACES-V2 adapts link security per message (three levels) using battery state, message priority and observed threat. It is built only on standardised primitives: X25519/EDHOC (RFC 9528) and Ascon-AEAD128 (NIST SP 800-232).
 
-**Status:** data collection complete; protocol core and EDHOC handshake implemented and tested (182 tests); ProVerif verification and simulator next.
+**Status:** data collection complete; protocol, EDHOC and formal verification complete (182 tests; ProVerif: all properties proved, ablations break as expected); simulator next.
 
 ## Proposal
 
@@ -18,7 +18,7 @@ data/            calibration tables, data README, download + processing scripts
   scripts/       download_data.py, build_calibration_tables.py
 protocol/        ACES-V2 reference implementation (Ascon-AEAD128, EDHOC method 3, KDF, framing, replay, policy, controller, threat, governor, session)
 tests/           test suite incl. official Ascon KATs, RFC 7748 vectors, RFC 9529 EDHOC trace and lakers interop
-verification/    ProVerif models and controller safety check  (planned)
+verification/    ProVerif models (handshake.pv, record.pv), results, controller exhaustive check
 simulation/      discrete-event swarm simulator               (planned)
 comparison/      baselines B1-B4 and ablations                (planned)
 results/         raw results, statistics, figures             (planned)
@@ -31,6 +31,15 @@ paper/           manuscript                                    (planned)
 pip install -r requirements.txt
 python -m pytest
 ```
+
+## Formal verification
+
+```bash
+python verification/run_proverif.py --proverif /path/to/proverif   # ProVerif 2.05
+python verification/controller_invariant_check.py
+```
+
+Results: [`verification/RESULTS.md`](verification/RESULTS.md), [`verification/CONTROLLER_RESULTS.md`](verification/CONTROLLER_RESULTS.md).
 
 ## Reproducing the data
 

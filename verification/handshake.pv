@@ -1,0 +1,106 @@
+(* ACES-V2 handshake model: EDHOC method 3 (static DH both sides), RFC 9528, abstracted.
+   ProVerif 2.05, Dolev-Yao attacker.
+
+   - transcript hashes as tuples; EDHOC_Extract / EDHOC_KDF / Exporter as one-way functions
+   - CIPHERTEXT_2 as encryption under KEYSTREAM_2, message_3 as AEAD under K_3
+   - honest initiator A and honest responder B (unbounded sessions); both also run sessions
+     with a dishonest robot C whose private key the attacker knows
+   - phase 1: both honest long-term private keys are given to the attacker (forward secrecy)
+
+   Proves: secrecy of the ACES-V2 session secret S between A and B (also after phase 1),
+   and agreement on (identities, S) in both directions.
+*)
+
+free c: channel.
+
+type exponent.
+type G.
+type key.
+
+const g: G [data].
+fun exp(G, exponent): G.
+equation forall x: exponent, y: exponent; exp(exp(g, x), y) = exp(exp(g, y), x).
+
+fun ext(bitstring, G): key.
+fun kdf(key, bitstring): key.
+fun k2b(key): bitstring [typeConverter].
+fun mac(key, bitstring): bitstring.
+fun senc(key, bitstring): bitstring.
+reduc forall k: key, m: bitstring; sdec(k, senc(k, m)) = m.
+fun aenc(key, bitstring, bitstring): bitstring.
+reduc forall k: key, ad: bitstring, m: bitstring; adec(k, ad, aenc(k, ad, m)) = m.
+
+const l_ks, l_salt3, l_mac2, l_k3, l_salt4, l_mac3, l_out, l_aces, l_probe: bitstring.
+
+free skA, skB: exponent [private].
+free skC: exponent.
+free probe_I, probe_R: bitstring [private].
+
+table trusted(G).
+
+event IDone(G, G, key).
+event RDone(G, G, key).
+event IDoneE(G, G, G, G).   (* initiator, responder, g^x, g^y *)
+event RAlive(G, G, G).      (* responder, g^x, g^y *)
+
+let Initiator(skI: exponent) =
+  let pkI = exp(g, skI) in
+  new x: exponent;
+  let gx = exp(g, x) in
+  out(c, gx);
+  in(c, (gy: G, ct2: bitstring));
+  let th2 = (gx, gy) in
+  let prk2e = ext(th2, exp(gy, x)) in
+  let (pkR: G, mac2: bitstring) = sdec(kdf(prk2e, l_ks), ct2) in
+  get trusted(=pkR) in
+  let prk3e2m = ext(k2b(kdf(prk2e, l_salt3)), exp(pkR, x)) in
+  if mac2 = mac(kdf(prk3e2m, l_mac2), (pkR, th2)) then
+  let th3 = (th2, pkR, mac2) in
+  let prk4e3m = ext(k2b(kdf(prk3e2m, (l_salt4, th3))), exp(gy, skI)) in
+  let mac3 = mac(kdf(prk4e3m, (l_mac3, th3)), (pkI, th3)) in
+  let th4 = (th3, pkI, mac3) in
+  let S = kdf(kdf(prk4e3m, (l_out, th4)), l_aces) in
+  (* events placed before message_3 is sent: A holds S at this point *)
+  event IDone(pkI, pkR, S);
+  event IDoneE(pkI, pkR, gx, gy);
+  out(c, aenc(kdf(prk3e2m, (l_k3, th3)), th3, (pkI, mac3)));
+  (* use of S: a secret sent only to the honest responder *)
+  if pkR = exp(g, skB) then out(c, senc(kdf(S, l_probe), probe_I)).
+
+let Responder(skR: exponent) =
+  let pkR = exp(g, skR) in
+  in(c, gx: G);
+  new y: exponent;
+  let gy = exp(g, y) in
+  let th2 = (gx, gy) in
+  let prk2e = ext(th2, exp(gx, y)) in
+  let prk3e2m = ext(k2b(kdf(prk2e, l_salt3)), exp(gx, skR)) in
+  let mac2 = mac(kdf(prk3e2m, l_mac2), (pkR, th2)) in
+  event RAlive(pkR, gx, gy);
+  out(c, (gy, senc(kdf(prk2e, l_ks), (pkR, mac2))));
+  let th3 = (th2, pkR, mac2) in
+  in(c, ct3: bitstring);
+  let (pkI: G, mac3: bitstring) = adec(kdf(prk3e2m, (l_k3, th3)), th3, ct3) in
+  get trusted(=pkI) in
+  let prk4e3m = ext(k2b(kdf(prk3e2m, (l_salt4, th3))), exp(pkI, y)) in
+  if mac3 = mac(kdf(prk4e3m, (l_mac3, th3)), (pkI, th3)) then
+  let th4 = (th3, pkI, mac3) in
+  let S = kdf(kdf(prk4e3m, (l_out, th4)), l_aces) in
+  event RDone(pkI, pkR, S);
+  if pkI = exp(g, skA) then out(c, senc(kdf(S, l_probe), probe_R)).
+
+(* H1: S between honest A and B stays secret, also after both long-term keys leak (FS) *)
+query attacker(probe_I).
+query attacker(probe_R).
+
+(* H2: responder B completing with A => A completed with B on the same S *)
+query s: key; event(RDone(exp(g, skA), exp(g, skB), s)) ==> event(IDone(exp(g, skA), exp(g, skB), s)).
+
+(* H3: initiator A completing with B => B really took part in this session (same g^x, g^y).
+   Full key confirmation for A needs message_4 or B's first ACES-V2 frame. *)
+query gx: G, gy: G; event(IDoneE(exp(g, skA), exp(g, skB), gx, gy)) ==> event(RAlive(exp(g, skB), gx, gy)).
+
+process
+  insert trusted(exp(g, skA)); insert trusted(exp(g, skB)); insert trusted(exp(g, skC));
+  out(c, exp(g, skA)); out(c, exp(g, skB));
+  ( (! Initiator(skA)) | (! Responder(skB)) | (phase 1; out(c, skA); out(c, skB)) )

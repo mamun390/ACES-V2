@@ -1,0 +1,361 @@
+Process 0 (that is, the initial process):
+{1}insert allowed(L1,ROUTINE);
+{2}insert allowed(L2,ROUTINE);
+{3}insert allowed(L3,ROUTINE);
+{4}insert allowed(L2,COORD);
+{5}insert allowed(L3,COORD);
+{6}insert allowed(L3,CRIT);
+{7}!
+{8}new S: key;
+(
+    {9}let S_1: key = S in
+    (
+        {10}!
+        {11}in(c, (L: level,t: mtype));
+        {17}get allowed(=L,=t) in
+        {12}new m: bitstring;
+        {13}new seq: bitstring;
+        {14}event SendMsg(S_1,t,L,m);
+        {15}let seq_1: bitstring = seq in
+        {16}out(c, ((L,seq),aenc(lkey(S_1,L,dirAB),(L,seq_1),(t,m))))
+    ) | (
+        {18}new seq_2: bitstring;
+        {19}event SendMsg(S_1,CRIT,L3,secret_cmd);
+        {20}let L_1: level = L3 in
+        {21}let L_2: level = L3 in
+        {22}let seq_3: bitstring = seq_2 in
+        {23}out(c, ((L3,seq_2),aenc(lkey(S_1,L_1,dirAB),(L_2,seq_3),(CRIT,secret_cmd))))
+    ) | (
+        {24}out(c, lkey(S_1,L1,dirAB))
+    )
+) | (
+    {25}let S_2: key = S in
+    {26}!
+    {27}in(c, ((L_3: level,seq_4: bitstring),ct: bitstring));
+    {28}let (t_1: mtype,m_1: bitstring) = adec(lkey(S_2,L_3,dirAB),(L_3,seq_4),ct) in
+    {29}event AcceptMsg(S_2,t_1,L_3,m_1)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}insert allowed(L1,ROUTINE);
+{2}insert allowed(L2,ROUTINE);
+{3}insert allowed(L3,ROUTINE);
+{4}insert allowed(L2,COORD);
+{5}insert allowed(L3,COORD);
+{6}insert allowed(L3,CRIT);
+{7}!
+{8}new S: key;
+(
+    {9}let S_1: key = S in
+    (
+        {10}!
+        {11}in(c, (L: level,t: mtype));
+        {17}get allowed(=L,=t) in
+        {12}new m: bitstring;
+        {13}new seq: bitstring;
+        {14}event SendMsg(S_1,t,L,m);
+        {15}let seq_1: bitstring = seq in
+        {16}out(c, ((L,seq),aenc(lkey(S_1,L,dirAB),(L,seq_1),(t,m))))
+    ) | (
+        {18}new seq_2: bitstring;
+        {19}event SendMsg(S_1,CRIT,L3,secret_cmd);
+        {22}let seq_3: bitstring = seq_2 in
+        {21}let L_2: level = L3 in
+        {20}let L_1: level = L3 in
+        {23}out(c, ((L3,seq_2),aenc(lkey(S_1,L_1,dirAB),(L_2,seq_3),(CRIT,secret_cmd))))
+    ) | (
+        {24}out(c, lkey(S_1,L1,dirAB))
+    )
+) | (
+    {26}!
+    {27}in(c, ((L_3: level,seq_4: bitstring),ct: bitstring));
+    {25}let S_2: key = S in
+    {28}let (t_1: mtype,m_1: bitstring) = adec(lkey(S_2,L_3,dirAB),(L_3,seq_4),ct) in
+    {29}event AcceptMsg(S_2,t_1,L_3,m_1)
+)
+
+-- Query not attacker(secret_cmd[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(secret_cmd[])
+RESULT not attacker(secret_cmd[]) is true.
+-- Query event(AcceptMsg(s,CRIT,l,m_2)) ==> event(SendMsg(s,CRIT,l,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(AcceptMsg(s,CRIT,l,m_2)) ==> event(SendMsg(s,CRIT,l,m_2))
+goal reachable: attacker(m_2) -> event(AcceptMsg(S_3,CRIT,L1,m_2))
+Abbreviations:
+S_3 = S[!1 = @sid]
+
+Derivation:
+Abbreviations:
+S_3 = S[!1 = @sid]
+
+1. We assume as hypothesis that
+attacker(m_2).
+
+2. Using the function CRIT the attacker may obtain CRIT.
+attacker(CRIT).
+
+3. By 2, the attacker may know CRIT.
+By 1, the attacker may know m_2.
+Using the function 2-tuple the attacker may obtain (CRIT,m_2).
+attacker((CRIT,m_2)).
+
+4. The attacker has some term seq_5.
+attacker(seq_5).
+
+5. Using the function L1 the attacker may obtain L1.
+attacker(L1).
+
+6. By 5, the attacker may know L1.
+By 4, the attacker may know seq_5.
+Using the function 2-tuple the attacker may obtain (L1,seq_5).
+attacker((L1,seq_5)).
+
+7. The message lkey(S_3,L1,dirAB) may be sent to the attacker at output {24}.
+attacker(lkey(S_3,L1,dirAB)).
+
+8. By 7, the attacker may know lkey(S_3,L1,dirAB).
+By 6, the attacker may know (L1,seq_5).
+By 3, the attacker may know (CRIT,m_2).
+Using the function aenc the attacker may obtain aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2)).
+attacker(aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2))).
+
+9. By 6, the attacker may know (L1,seq_5).
+By 8, the attacker may know aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2)).
+Using the function 2-tuple the attacker may obtain ((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2))).
+attacker(((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2)))).
+
+10. The message ((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2))) that the attacker may have by 9 may be received at input {27}.
+So event AcceptMsg(S_3,CRIT,L1,m_2) may be executed at {29}.
+event(AcceptMsg(S_3,CRIT,L1,m_2)).
+
+11. By 10, event(AcceptMsg(S_3,CRIT,L1,m_2)).
+The goal is reached, represented in the following fact:
+event(AcceptMsg(S_3,CRIT,L1,m_2)).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+insert allowed(L1,ROUTINE) at {1}
+
+insert allowed(L2,ROUTINE) at {2}
+
+insert allowed(L3,ROUTINE) at {3}
+
+insert allowed(L2,COORD) at {4}
+
+insert allowed(L3,COORD) at {5}
+
+insert allowed(L3,CRIT) at {6}
+
+new S: key creating S_4 at {8} in copy a
+
+out(c, ~M) with ~M = lkey(S_4,L1,dirAB) at {24} in copy a
+
+new seq_2: bitstring creating seq_6 at {18} in copy a
+
+in(c, ((L1,a_1),aenc(~M,(L1,a_1),(CRIT,a_2)))) with aenc(~M,(L1,a_1),(CRIT,a_2)) = aenc(lkey(S_4,L1,dirAB),(L1,a_1),(CRIT,a_2)) at {27} in copy a, a_3
+
+event AcceptMsg(S_4,CRIT,L1,a_2) at {29} in copy a, a_3 (goal)
+
+The event AcceptMsg(S_4,CRIT,L1,a_2) is executed at {29} in copy a, a_3.
+A trace has been found.
+RESULT event(AcceptMsg(s,CRIT,l,m_2)) ==> event(SendMsg(s,CRIT,l,m_2)) is false.
+-- Query event(AcceptMsg(s,COORD,l,m_2)) ==> event(SendMsg(s,COORD,l,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(AcceptMsg(s,COORD,l,m_2)) ==> event(SendMsg(s,COORD,l,m_2))
+goal reachable: attacker(m_2) -> event(AcceptMsg(S_3,COORD,L1,m_2))
+Abbreviations:
+S_3 = S[!1 = @sid]
+
+Derivation:
+Abbreviations:
+S_3 = S[!1 = @sid]
+
+1. We assume as hypothesis that
+attacker(m_2).
+
+2. Using the function COORD the attacker may obtain COORD.
+attacker(COORD).
+
+3. By 2, the attacker may know COORD.
+By 1, the attacker may know m_2.
+Using the function 2-tuple the attacker may obtain (COORD,m_2).
+attacker((COORD,m_2)).
+
+4. The attacker has some term seq_5.
+attacker(seq_5).
+
+5. Using the function L1 the attacker may obtain L1.
+attacker(L1).
+
+6. By 5, the attacker may know L1.
+By 4, the attacker may know seq_5.
+Using the function 2-tuple the attacker may obtain (L1,seq_5).
+attacker((L1,seq_5)).
+
+7. The message lkey(S_3,L1,dirAB) may be sent to the attacker at output {24}.
+attacker(lkey(S_3,L1,dirAB)).
+
+8. By 7, the attacker may know lkey(S_3,L1,dirAB).
+By 6, the attacker may know (L1,seq_5).
+By 3, the attacker may know (COORD,m_2).
+Using the function aenc the attacker may obtain aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(COORD,m_2)).
+attacker(aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(COORD,m_2))).
+
+9. By 6, the attacker may know (L1,seq_5).
+By 8, the attacker may know aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(COORD,m_2)).
+Using the function 2-tuple the attacker may obtain ((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(COORD,m_2))).
+attacker(((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(COORD,m_2)))).
+
+10. The message ((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(COORD,m_2))) that the attacker may have by 9 may be received at input {27}.
+So event AcceptMsg(S_3,COORD,L1,m_2) may be executed at {29}.
+event(AcceptMsg(S_3,COORD,L1,m_2)).
+
+11. By 10, event(AcceptMsg(S_3,COORD,L1,m_2)).
+The goal is reached, represented in the following fact:
+event(AcceptMsg(S_3,COORD,L1,m_2)).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+insert allowed(L1,ROUTINE) at {1}
+
+insert allowed(L2,ROUTINE) at {2}
+
+insert allowed(L3,ROUTINE) at {3}
+
+insert allowed(L2,COORD) at {4}
+
+insert allowed(L3,COORD) at {5}
+
+insert allowed(L3,CRIT) at {6}
+
+new S: key creating S_4 at {8} in copy a
+
+out(c, ~M) with ~M = lkey(S_4,L1,dirAB) at {24} in copy a
+
+new seq_2: bitstring creating seq_6 at {18} in copy a
+
+in(c, ((L1,a_1),aenc(~M,(L1,a_1),(COORD,a_2)))) with aenc(~M,(L1,a_1),(COORD,a_2)) = aenc(lkey(S_4,L1,dirAB),(L1,a_1),(COORD,a_2)) at {27} in copy a, a_3
+
+event AcceptMsg(S_4,COORD,L1,a_2) at {29} in copy a, a_3 (goal)
+
+The event AcceptMsg(S_4,COORD,L1,a_2) is executed at {29} in copy a, a_3.
+A trace has been found.
+RESULT event(AcceptMsg(s,COORD,l,m_2)) ==> event(SendMsg(s,COORD,l,m_2)) is false.
+-- Query not event(AcceptMsg(s,CRIT,L1,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not event(AcceptMsg(s,CRIT,L1,m_2))
+goal reachable: attacker(m_2) -> event(AcceptMsg(S_3,CRIT,L1,m_2))
+Abbreviations:
+S_3 = S[!1 = @sid]
+
+Derivation:
+Abbreviations:
+S_3 = S[!1 = @sid]
+
+1. We assume as hypothesis that
+attacker(m_2).
+
+2. Using the function CRIT the attacker may obtain CRIT.
+attacker(CRIT).
+
+3. By 2, the attacker may know CRIT.
+By 1, the attacker may know m_2.
+Using the function 2-tuple the attacker may obtain (CRIT,m_2).
+attacker((CRIT,m_2)).
+
+4. The attacker has some term seq_5.
+attacker(seq_5).
+
+5. Using the function L1 the attacker may obtain L1.
+attacker(L1).
+
+6. By 5, the attacker may know L1.
+By 4, the attacker may know seq_5.
+Using the function 2-tuple the attacker may obtain (L1,seq_5).
+attacker((L1,seq_5)).
+
+7. The message lkey(S_3,L1,dirAB) may be sent to the attacker at output {24}.
+attacker(lkey(S_3,L1,dirAB)).
+
+8. By 7, the attacker may know lkey(S_3,L1,dirAB).
+By 6, the attacker may know (L1,seq_5).
+By 3, the attacker may know (CRIT,m_2).
+Using the function aenc the attacker may obtain aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2)).
+attacker(aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2))).
+
+9. By 6, the attacker may know (L1,seq_5).
+By 8, the attacker may know aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2)).
+Using the function 2-tuple the attacker may obtain ((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2))).
+attacker(((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2)))).
+
+10. The message ((L1,seq_5),aenc(lkey(S_3,L1,dirAB),(L1,seq_5),(CRIT,m_2))) that the attacker may have by 9 may be received at input {27}.
+So event AcceptMsg(S_3,CRIT,L1,m_2) may be executed at {29}.
+event(AcceptMsg(S_3,CRIT,L1,m_2)).
+
+11. By 10, event(AcceptMsg(S_3,CRIT,L1,m_2)).
+The goal is reached, represented in the following fact:
+event(AcceptMsg(S_3,CRIT,L1,m_2)).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+insert allowed(L1,ROUTINE) at {1}
+
+insert allowed(L2,ROUTINE) at {2}
+
+insert allowed(L3,ROUTINE) at {3}
+
+insert allowed(L2,COORD) at {4}
+
+insert allowed(L3,COORD) at {5}
+
+insert allowed(L3,CRIT) at {6}
+
+new S: key creating S_4 at {8} in copy a
+
+out(c, ~M) with ~M = lkey(S_4,L1,dirAB) at {24} in copy a
+
+new seq_2: bitstring creating seq_6 at {18} in copy a
+
+event SendMsg(S_4,CRIT,L3,secret_cmd) at {19} in copy a
+
+out(c, ((~M_1,~M_2),~M_3)) with ~M_1 = L3, ~M_2 = seq_6, ~M_3 = aenc(lkey(S_4,L3,dirAB),(L3,seq_6),(CRIT,secret_cmd)) at {23} in copy a
+
+in(c, ((L1,a_1),aenc(~M,(L1,a_1),(CRIT,a_2)))) with aenc(~M,(L1,a_1),(CRIT,a_2)) = aenc(lkey(S_4,L1,dirAB),(L1,a_1),(CRIT,a_2)) at {27} in copy a, a_3
+
+event AcceptMsg(S_4,CRIT,L1,a_2) at {29} in copy a, a_3 (goal)
+
+The event AcceptMsg(S_4,CRIT,L1,a_2) is executed at {29} in copy a, a_3.
+A trace has been found.
+RESULT not event(AcceptMsg(s,CRIT,L1,m_2)) is false.
+-- Query not event(AcceptMsg(s,CRIT,L2,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not event(AcceptMsg(s,CRIT,L2,m_2))
+RESULT not event(AcceptMsg(s,CRIT,L2,m_2)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(secret_cmd[]) is true.
+
+Query event(AcceptMsg(s,CRIT,l,m_2)) ==> event(SendMsg(s,CRIT,l,m_2)) is false.
+
+Query event(AcceptMsg(s,COORD,l,m_2)) ==> event(SendMsg(s,COORD,l,m_2)) is false.
+
+Query not event(AcceptMsg(s,CRIT,L1,m_2)) is false.
+
+Query not event(AcceptMsg(s,CRIT,L2,m_2)) is true.
+
+--------------------------------------------------------------
+

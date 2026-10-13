@@ -1,0 +1,134 @@
+Process 0 (that is, the initial process):
+{1}insert allowed(L1,ROUTINE);
+{2}insert allowed(L2,ROUTINE);
+{3}insert allowed(L3,ROUTINE);
+{4}insert allowed(L2,COORD);
+{5}insert allowed(L3,COORD);
+{6}insert allowed(L3,CRIT);
+{7}!
+{8}new S: key;
+(
+    {9}let S_1: key = S in
+    (
+        {10}!
+        {11}in(c, (L: level,t: mtype));
+        {17}get allowed(=L,=t) in
+        {12}new m: bitstring;
+        {13}new seq: bitstring;
+        {14}event SendMsg(S_1,t,L,m);
+        {15}let seq_1: bitstring = seq in
+        {16}out(c, ((L,seq),aenc(lkey(S_1,L,dirAB),(L,seq_1),(t,m))))
+    ) | (
+        {18}new seq_2: bitstring;
+        {19}event SendMsg(S_1,CRIT,L3,secret_cmd);
+        {20}let L_1: level = L3 in
+        {21}let L_2: level = L3 in
+        {22}let seq_3: bitstring = seq_2 in
+        {23}out(c, ((L3,seq_2),aenc(lkey(S_1,L_1,dirAB),(L_2,seq_3),(CRIT,secret_cmd))))
+    ) | (
+        {24}out(c, lkey(S_1,L1,dirAB))
+    )
+) | (
+    {25}let S_2: key = S in
+    {26}!
+    {27}in(c, ((L_3: level,seq_4: bitstring),ct: bitstring));
+    {28}let (t_1: mtype,m_1: bitstring) = adec(lkey(S_2,L_3,dirAB),(L_3,seq_4),ct) in
+    {30}get allowed(=L_3,=t_1) in
+    {29}event AcceptMsg(S_2,t_1,L_3,m_1)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}insert allowed(L1,ROUTINE);
+{2}insert allowed(L2,ROUTINE);
+{3}insert allowed(L3,ROUTINE);
+{4}insert allowed(L2,COORD);
+{5}insert allowed(L3,COORD);
+{6}insert allowed(L3,CRIT);
+{7}!
+{8}new S: key;
+(
+    {9}let S_1: key = S in
+    (
+        {10}!
+        {11}in(c, (L: level,t: mtype));
+        {17}get allowed(=L,=t) in
+        {12}new m: bitstring;
+        {13}new seq: bitstring;
+        {14}event SendMsg(S_1,t,L,m);
+        {15}let seq_1: bitstring = seq in
+        {16}out(c, ((L,seq),aenc(lkey(S_1,L,dirAB),(L,seq_1),(t,m))))
+    ) | (
+        {18}new seq_2: bitstring;
+        {19}event SendMsg(S_1,CRIT,L3,secret_cmd);
+        {22}let seq_3: bitstring = seq_2 in
+        {21}let L_2: level = L3 in
+        {20}let L_1: level = L3 in
+        {23}out(c, ((L3,seq_2),aenc(lkey(S_1,L_1,dirAB),(L_2,seq_3),(CRIT,secret_cmd))))
+    ) | (
+        {24}out(c, lkey(S_1,L1,dirAB))
+    )
+) | (
+    {26}!
+    {27}in(c, ((L_3: level,seq_4: bitstring),ct: bitstring));
+    {25}let S_2: key = S in
+    {28}let (t_1: mtype,m_1: bitstring) = adec(lkey(S_2,L_3,dirAB),(L_3,seq_4),ct) in
+    {30}get allowed(=L_3,=t_1) in
+    {29}event AcceptMsg(S_2,t_1,L_3,m_1)
+)
+
+-- Query not attacker(secret_cmd[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(secret_cmd[])
+RESULT not attacker(secret_cmd[]) is true.
+-- Query event(AcceptMsg(s,CRIT,l,m_2)) ==> event(SendMsg(s,CRIT,l,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(AcceptMsg(s,CRIT,l,m_2)) ==> event(SendMsg(s,CRIT,l,m_2))
+goal reachable: b-event(SendMsg(S_3,CRIT,L3,m_2)) -> event(AcceptMsg(S_3,CRIT,L3,m_2))
+Abbreviations:
+S_3 = S[!1 = @sid]
+m_2 = m[t = CRIT,L = L3,!2 = @sid_1,!1 = @sid]
+goal reachable: b-event(SendMsg(S_3,CRIT,L3,secret_cmd[])) -> event(AcceptMsg(S_3,CRIT,L3,secret_cmd[]))
+Abbreviations:
+S_3 = S[!1 = @sid]
+RESULT event(AcceptMsg(s,CRIT,l,m_2)) ==> event(SendMsg(s,CRIT,l,m_2)) is true.
+-- Query event(AcceptMsg(s,COORD,l,m_2)) ==> event(SendMsg(s,COORD,l,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(AcceptMsg(s,COORD,l,m_2)) ==> event(SendMsg(s,COORD,l,m_2))
+goal reachable: b-event(SendMsg(S_3,COORD,L2,m_2)) -> event(AcceptMsg(S_3,COORD,L2,m_2))
+Abbreviations:
+S_3 = S[!1 = @sid]
+m_2 = m[t = COORD,L = L2,!2 = @sid_1,!1 = @sid]
+goal reachable: b-event(SendMsg(S_3,COORD,L3,m_2)) -> event(AcceptMsg(S_3,COORD,L3,m_2))
+Abbreviations:
+S_3 = S[!1 = @sid]
+m_2 = m[t = COORD,L = L3,!2 = @sid_1,!1 = @sid]
+RESULT event(AcceptMsg(s,COORD,l,m_2)) ==> event(SendMsg(s,COORD,l,m_2)) is true.
+-- Query not event(AcceptMsg(s,CRIT,L1,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not event(AcceptMsg(s,CRIT,L1,m_2))
+RESULT not event(AcceptMsg(s,CRIT,L1,m_2)) is true.
+-- Query not event(AcceptMsg(s,CRIT,L2,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not event(AcceptMsg(s,CRIT,L2,m_2))
+RESULT not event(AcceptMsg(s,CRIT,L2,m_2)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(secret_cmd[]) is true.
+
+Query event(AcceptMsg(s,CRIT,l,m_2)) ==> event(SendMsg(s,CRIT,l,m_2)) is true.
+
+Query event(AcceptMsg(s,COORD,l,m_2)) ==> event(SendMsg(s,COORD,l,m_2)) is true.
+
+Query not event(AcceptMsg(s,CRIT,L1,m_2)) is true.
+
+Query not event(AcceptMsg(s,CRIT,L2,m_2)) is true.
+
+--------------------------------------------------------------
+

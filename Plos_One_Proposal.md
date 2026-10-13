@@ -252,26 +252,29 @@ The earlier 2D integer chaotic stream engine is **excluded** from the core proto
 
 ## 5. Formal Verification
 
-### 5.1 ProVerif model
+### 5.1 ProVerif models (completed)
 
-The model (file `aces_v2.pv`) covers:
-- the EDHOC handshake (simplified method 3);
-- per-level key derivation;
-- framing with associated data;
-- the receiver policy;
-- key update;
-- compromise of long-term keys after a session ends.
+Verification is split into two models joined by key secrecy, because a single model with unbounded handshakes, per-message loops and a compromise phase did not terminate (over 10 minutes and 1.7 GB of memory):
 
-**Queries:**
+- **`verification/handshake.pv`**: EDHOC method 3 between honest robots A and B, with unbounded sessions, a dishonest robot C whose key the attacker knows, and both honest long-term keys revealed in phase 1.
+- **`verification/record.pv`**: the ACES-V2 record layer on a fresh secret session key per session (the property proved by the handshake model). The attacker chooses which (level, type) the honest sender transmits and is given **every Level-1 key** (pessimistic: 64-bit tags or a shared group key).
 
-| Goal | ProVerif query (sketch) |
-|---|---|
-| G1 Secrecy | `query attacker(payload_secret).` |
-| G2 Authenticity | `query a,b:id, t:mtype, l:level, s:seq, m:bitstring; inj-event(Accept(b,a,t,l,s,m)) ==> inj-event(Send(a,b,t,l,s,m)).` |
-| G4 Downgrade resistance | `query ... event(Accept(b,a,t,l,s,m)) ==> geq(l, minlevel(t)) && event(Send(a,b,t,l,s,m)).` |
-| G5 Forward secrecy | Session-key secrecy with the long-term keys revealed in a later phase |
+**Results (ProVerif 2.05, `verification/RESULTS.md`):**
 
-Prior formal analyses of EDHOC [11] support modelling the handshake abstractly. The new contribution is verifying the adaptive layer on top of it.
+| Model | Property | Result |
+|---|---|---|
+| handshake | H1 Session secret stays secret, including forward secrecy (G1, G5) | proved |
+| handshake | H2 Responder done with A ⇒ A done with the same session secret | proved |
+| handshake | H3 Initiator done with B ⇒ B took part in the same session | proved |
+| record | R1 Secrecy of a critical command (G1) | proved |
+| record | R2, R3 Critical and coordination messages accepted only with the type, level and payload sent (G2, G4) | proved |
+| record | R4, R5 Critical message never accepted at Level 1 or 2 (G4) | proved |
+
+**Ablations** (expected outcomes fixed before running):
+- Removing per-level keys and header binding lets the leaked Level-1 key break R1–R3.
+- Removing the receiver policy lets a critical message forged under the Level-1 key be accepted (R2–R4 fail).
+
+So both defences are necessary. Key confirmation for the initiator relies on the responder's first ACES-V2 frame (no EDHOC message_4). Prior formal analyses of EDHOC [11] support modelling the handshake abstractly; the new contribution is verifying the adaptive layer on top of it.
 
 ### 5.2 BAN logic
 
@@ -438,7 +441,7 @@ e:/R_1/
 │                    crypto_costs.csv, battery_params.csv, SOURCES.md
 ├── comparison/      b1_edhoc_oscore.py, b2_x25519_chacha.py,
 │                    b3_static_ascon.py, b4_qlearning.py, ablations.py
-├── verification/    aces_v2.pv, proverif_logs/, ban_derivation.md,
+├── verification/    handshake.pv, record.pv, run_proverif.py, RESULTS.md, proverif_logs/,
 │                    controller_invariant_check.py
 ├── results/         data/ (raw CSVs), figures/, stats/
 ├── paper/           manuscript, supporting information

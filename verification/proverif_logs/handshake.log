@@ -1,0 +1,255 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}insert trusted(exp(g,skA));
+{2}insert trusted(exp(g,skB));
+{3}insert trusted(exp(g,skC));
+{4}out(c, exp(g,skA));
+{5}out(c, exp(g,skB));
+(
+    {6}!
+    {7}let skI: exponent = skA in
+    {8}let pkI: G = exp(g,skI) in
+    {9}new x: exponent;
+    {10}let gx: G = exp(g,x) in
+    {11}out(c, gx);
+    {12}in(c, (gy: G,ct2: bitstring));
+    {13}let th2: bitstring = (gx,gy) in
+    {14}let prk2e: key = ext(th2,exp(gy,x)) in
+    {15}let (pkR: G,mac2: bitstring) = sdec(kdf(prk2e,l_ks),ct2) in
+    {28}get trusted(=pkR) in
+    {16}let prk3e2m: key = ext(kdf(prk2e,l_salt3),exp(pkR,x)) in
+    {17}if (mac2 = mac(kdf(prk3e2m,l_mac2),(pkR,th2))) then
+    {18}let th3: bitstring = (th2,pkR,mac2) in
+    {19}let prk4e3m: key = ext(kdf(prk3e2m,(l_salt4,th3)),exp(gy,skI)) in
+    {20}let mac3: bitstring = mac(kdf(prk4e3m,(l_mac3,th3)),(pkI,th3)) in
+    {21}let th4: bitstring = (th3,pkI,mac3) in
+    {22}let S: key = kdf(kdf(prk4e3m,(l_out,th4)),l_aces) in
+    {23}event IDone(pkI,pkR,S);
+    {24}event IDoneE(pkI,pkR,gx,gy);
+    {25}out(c, aenc(kdf(prk3e2m,(l_k3,th3)),th3,(pkI,mac3)));
+    {26}if (pkR = exp(g,skB)) then
+    {27}out(c, senc(kdf(S,l_probe),probe_I))
+) | (
+    {29}!
+    {30}let skR: exponent = skB in
+    {31}let pkR_1: G = exp(g,skR) in
+    {32}in(c, gx_1: G);
+    {33}new y: exponent;
+    {34}let gy_1: G = exp(g,y) in
+    {35}let th2_1: bitstring = (gx_1,gy_1) in
+    {36}let prk2e_1: key = ext(th2_1,exp(gx_1,y)) in
+    {37}let prk3e2m_1: key = ext(kdf(prk2e_1,l_salt3),exp(gx_1,skR)) in
+    {38}let mac2_1: bitstring = mac(kdf(prk3e2m_1,l_mac2),(pkR_1,th2_1)) in
+    {39}event RAlive(pkR_1,gx_1,gy_1);
+    {40}out(c, (gy_1,senc(kdf(prk2e_1,l_ks),(pkR_1,mac2_1))));
+    {41}let th3_1: bitstring = (th2_1,pkR_1,mac2_1) in
+    {42}in(c, ct3: bitstring);
+    {43}let (pkI_1: G,mac3_1: bitstring) = adec(kdf(prk3e2m_1,(l_k3,th3_1)),th3_1,ct3) in
+    {51}get trusted(=pkI_1) in
+    {44}let prk4e3m_1: key = ext(kdf(prk3e2m_1,(l_salt4,th3_1)),exp(pkI_1,y)) in
+    {45}if (mac3_1 = mac(kdf(prk4e3m_1,(l_mac3,th3_1)),(pkI_1,th3_1))) then
+    {46}let th4_1: bitstring = (th3_1,pkI_1,mac3_1) in
+    {47}let S_1: key = kdf(kdf(prk4e3m_1,(l_out,th4_1)),l_aces) in
+    {48}event RDone(pkI_1,pkR_1,S_1);
+    {49}if (pkI_1 = exp(g,skA)) then
+    {50}out(c, senc(kdf(S_1,l_probe),probe_R))
+) | (
+    {52}phase 1;
+    {53}out(c, skA);
+    {54}out(c, skB)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}insert trusted(exp(g,skA));
+{2}insert trusted(exp(g,skB));
+{3}insert trusted(exp(g,skC));
+{4}out(c, exp(g,skA));
+{5}out(c, exp(g,skB));
+(
+    {6}!
+    {9}new x: exponent;
+    {10}let gx: G = exp(g,x) in
+    {11}out(c, gx);
+    {12}in(c, (gy: G,ct2: bitstring));
+    {13}let th2: bitstring = (gx,gy) in
+    {14}let prk2e: key = ext(th2,exp(gy,x)) in
+    {15}let (pkR: G,mac2: bitstring) = sdec(kdf(prk2e,l_ks),ct2) in
+    {28}get trusted(=pkR) in
+    {16}let prk3e2m: key = ext(kdf(prk2e,l_salt3),exp(pkR,x)) in
+    {17}if (mac2 = mac(kdf(prk3e2m,l_mac2),(pkR,th2))) then
+    {18}let th3: bitstring = (th2,pkR,mac2) in
+    {7}let skI: exponent = skA in
+    {19}let prk4e3m: key = ext(kdf(prk3e2m,(l_salt4,th3)),exp(gy,skI)) in
+    {8}let pkI: G = exp(g,skI) in
+    {20}let mac3: bitstring = mac(kdf(prk4e3m,(l_mac3,th3)),(pkI,th3)) in
+    {21}let th4: bitstring = (th3,pkI,mac3) in
+    {22}let S: key = kdf(kdf(prk4e3m,(l_out,th4)),l_aces) in
+    {23}event IDone(pkI,pkR,S);
+    {24}event IDoneE(pkI,pkR,gx,gy);
+    {25}out(c, aenc(kdf(prk3e2m,(l_k3,th3)),th3,(pkI,mac3)));
+    {26}if (pkR = exp(g,skB)) then
+    {27}out(c, senc(kdf(S,l_probe),probe_I))
+) | (
+    {29}!
+    {32}in(c, gx_1: G);
+    {33}new y: exponent;
+    {34}let gy_1: G = exp(g,y) in
+    {30}let skR: exponent = skB in
+    {31}let pkR_1: G = exp(g,skR) in
+    {39}event RAlive(pkR_1,gx_1,gy_1);
+    {35}let th2_1: bitstring = (gx_1,gy_1) in
+    {36}let prk2e_1: key = ext(th2_1,exp(gx_1,y)) in
+    {37}let prk3e2m_1: key = ext(kdf(prk2e_1,l_salt3),exp(gx_1,skR)) in
+    {38}let mac2_1: bitstring = mac(kdf(prk3e2m_1,l_mac2),(pkR_1,th2_1)) in
+    {40}out(c, (gy_1,senc(kdf(prk2e_1,l_ks),(pkR_1,mac2_1))));
+    {42}in(c, ct3: bitstring);
+    {41}let th3_1: bitstring = (th2_1,pkR_1,mac2_1) in
+    {43}let (pkI_1: G,mac3_1: bitstring) = adec(kdf(prk3e2m_1,(l_k3,th3_1)),th3_1,ct3) in
+    {51}get trusted(=pkI_1) in
+    {44}let prk4e3m_1: key = ext(kdf(prk3e2m_1,(l_salt4,th3_1)),exp(pkI_1,y)) in
+    {45}if (mac3_1 = mac(kdf(prk4e3m_1,(l_mac3,th3_1)),(pkI_1,th3_1))) then
+    {46}let th4_1: bitstring = (th3_1,pkI_1,mac3_1) in
+    {47}let S_1: key = kdf(kdf(prk4e3m_1,(l_out,th4_1)),l_aces) in
+    {48}event RDone(pkI_1,pkR_1,S_1);
+    {49}if (pkI_1 = exp(g,skA)) then
+    {50}out(c, senc(kdf(S_1,l_probe),probe_R))
+) | (
+    {52}phase 1;
+    {53}out(c, skA);
+    {54}out(c, skB)
+)
+
+-- Query not attacker_p1(probe_I[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 189 rules (84 with conclusion selected). Queue: 84 rules.
+400 rules inserted. Base: 340 rules (84 with conclusion selected). Queue: 117 rules.
+600 rules inserted. Base: 399 rules (100 with conclusion selected). Queue: 161 rules.
+800 rules inserted. Base: 510 rules (100 with conclusion selected). Queue: 171 rules.
+1000 rules inserted. Base: 580 rules (108 with conclusion selected). Queue: 184 rules.
+1200 rules inserted. Base: 660 rules (108 with conclusion selected). Queue: 203 rules.
+1400 rules inserted. Base: 746 rules (108 with conclusion selected). Queue: 217 rules.
+1600 rules inserted. Base: 847 rules (108 with conclusion selected). Queue: 256 rules.
+1800 rules inserted. Base: 959 rules (108 with conclusion selected). Queue: 266 rules.
+2000 rules inserted. Base: 1138 rules (108 with conclusion selected). Queue: 168 rules.
+2200 rules inserted. Base: 1221 rules (108 with conclusion selected). Queue: 194 rules.
+2400 rules inserted. Base: 1306 rules (108 with conclusion selected). Queue: 221 rules.
+2600 rules inserted. Base: 1412 rules (108 with conclusion selected). Queue: 222 rules.
+2800 rules inserted. Base: 1511 rules (108 with conclusion selected). Queue: 179 rules.
+3000 rules inserted. Base: 1589 rules (108 with conclusion selected). Queue: 165 rules.
+3200 rules inserted. Base: 1648 rules (108 with conclusion selected). Queue: 155 rules.
+3400 rules inserted. Base: 1760 rules (108 with conclusion selected). Queue: 97 rules.
+3600 rules inserted. Base: 1907 rules (108 with conclusion selected). Queue: 77 rules.
+Starting query not attacker_p1(probe_I[])
+RESULT not attacker_p1(probe_I[]) is true.
+-- Query not attacker_p1(probe_R[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 189 rules (84 with conclusion selected). Queue: 84 rules.
+400 rules inserted. Base: 340 rules (84 with conclusion selected). Queue: 117 rules.
+600 rules inserted. Base: 399 rules (100 with conclusion selected). Queue: 161 rules.
+800 rules inserted. Base: 510 rules (100 with conclusion selected). Queue: 171 rules.
+1000 rules inserted. Base: 580 rules (108 with conclusion selected). Queue: 184 rules.
+1200 rules inserted. Base: 660 rules (108 with conclusion selected). Queue: 203 rules.
+1400 rules inserted. Base: 746 rules (108 with conclusion selected). Queue: 217 rules.
+1600 rules inserted. Base: 847 rules (108 with conclusion selected). Queue: 256 rules.
+1800 rules inserted. Base: 959 rules (108 with conclusion selected). Queue: 266 rules.
+2000 rules inserted. Base: 1138 rules (108 with conclusion selected). Queue: 168 rules.
+2200 rules inserted. Base: 1221 rules (108 with conclusion selected). Queue: 194 rules.
+2400 rules inserted. Base: 1306 rules (108 with conclusion selected). Queue: 221 rules.
+2600 rules inserted. Base: 1412 rules (108 with conclusion selected). Queue: 222 rules.
+2800 rules inserted. Base: 1511 rules (108 with conclusion selected). Queue: 179 rules.
+3000 rules inserted. Base: 1589 rules (108 with conclusion selected). Queue: 165 rules.
+3200 rules inserted. Base: 1648 rules (108 with conclusion selected). Queue: 155 rules.
+3400 rules inserted. Base: 1760 rules (108 with conclusion selected). Queue: 97 rules.
+3600 rules inserted. Base: 1907 rules (108 with conclusion selected). Queue: 77 rules.
+Starting query not attacker_p1(probe_R[])
+RESULT not attacker_p1(probe_R[]) is true.
+-- Query event(RDone(exp(g,skA[]),exp(g,skB[]),s)) ==> event(IDone(exp(g,skA[]),exp(g,skB[]),s)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 189 rules (84 with conclusion selected). Queue: 83 rules.
+400 rules inserted. Base: 356 rules (84 with conclusion selected). Queue: 115 rules.
+600 rules inserted. Base: 465 rules (100 with conclusion selected). Queue: 196 rules.
+800 rules inserted. Base: 524 rules (100 with conclusion selected). Queue: 183 rules.
+1000 rules inserted. Base: 609 rules (104 with conclusion selected). Queue: 209 rules.
+1200 rules inserted. Base: 694 rules (116 with conclusion selected). Queue: 193 rules.
+1400 rules inserted. Base: 747 rules (116 with conclusion selected). Queue: 225 rules.
+1600 rules inserted. Base: 850 rules (116 with conclusion selected). Queue: 242 rules.
+1800 rules inserted. Base: 984 rules (116 with conclusion selected). Queue: 307 rules.
+2000 rules inserted. Base: 1101 rules (116 with conclusion selected). Queue: 360 rules.
+2200 rules inserted. Base: 1266 rules (116 with conclusion selected). Queue: 281 rules.
+2400 rules inserted. Base: 1346 rules (116 with conclusion selected). Queue: 300 rules.
+2600 rules inserted. Base: 1436 rules (116 with conclusion selected). Queue: 351 rules.
+2800 rules inserted. Base: 1532 rules (116 with conclusion selected). Queue: 405 rules.
+3000 rules inserted. Base: 1640 rules (116 with conclusion selected). Queue: 371 rules.
+3200 rules inserted. Base: 1751 rules (116 with conclusion selected). Queue: 382 rules.
+3400 rules inserted. Base: 1865 rules (116 with conclusion selected). Queue: 320 rules.
+3600 rules inserted. Base: 1948 rules (116 with conclusion selected). Queue: 274 rules.
+3800 rules inserted. Base: 2021 rules (118 with conclusion selected). Queue: 234 rules.
+4000 rules inserted. Base: 2057 rules (124 with conclusion selected). Queue: 261 rules.
+4200 rules inserted. Base: 2116 rules (126 with conclusion selected). Queue: 251 rules.
+4400 rules inserted. Base: 2199 rules (126 with conclusion selected). Queue: 222 rules.
+4600 rules inserted. Base: 2303 rules (126 with conclusion selected). Queue: 261 rules.
+4800 rules inserted. Base: 2426 rules (126 with conclusion selected). Queue: 311 rules.
+5000 rules inserted. Base: 2525 rules (126 with conclusion selected). Queue: 313 rules.
+5200 rules inserted. Base: 2616 rules (126 with conclusion selected). Queue: 298 rules.
+5400 rules inserted. Base: 2679 rules (126 with conclusion selected). Queue: 271 rules.
+5600 rules inserted. Base: 2735 rules (126 with conclusion selected). Queue: 264 rules.
+5800 rules inserted. Base: 2809 rules (126 with conclusion selected). Queue: 246 rules.
+6000 rules inserted. Base: 2866 rules (126 with conclusion selected). Queue: 193 rules.
+6200 rules inserted. Base: 2867 rules (126 with conclusion selected). Queue: 118 rules.
+6400 rules inserted. Base: 2824 rules (126 with conclusion selected). Queue: 48 rules.
+Starting query event(RDone(exp(g,skA[]),exp(g,skB[]),s)) ==> event(IDone(exp(g,skA[]),exp(g,skB[]),s))
+goal reachable: b-event(IDone(exp(g,skA[]),exp(g,skB[]),kdf(kdf(ext(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),(l_salt4,((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1))))))),exp(exp(g,skA[]),y_1)),(l_out,(((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1))))),exp(g,skA[]),mac(kdf(ext(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),(l_salt4,((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1))))))),exp(exp(g,skA[]),y_1)),(l_mac3,((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1))))))),(exp(g,skA[]),((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1)))))))))),l_aces))) -> event(RDone(exp(g,skA[]),exp(g,skB[]),kdf(kdf(ext(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),(l_salt4,((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1))))))),exp(exp(g,skA[]),y_1)),(l_out,(((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1))))),exp(g,skA[]),mac(kdf(ext(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),(l_salt4,((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1))))))),exp(exp(g,skA[]),y_1)),(l_mac3,((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1))))))),(exp(g,skA[]),((exp(g,x_1),exp(g,y_1)),exp(g,skB[]),mac(kdf(ext(kdf(ext((exp(g,x_1),exp(g,y_1)),exp(exp(g,x_1),y_1)),l_salt3),exp(exp(g,skB[]),x_1)),l_mac2),(exp(g,skB[]),(exp(g,x_1),exp(g,y_1)))))))))),l_aces)))
+Abbreviations:
+x_1 = x[!1 = @sid]
+y_1 = y[gx_1 = exp(g,x_1),!1 = @sid_1]
+RESULT event(RDone(exp(g,skA[]),exp(g,skB[]),s)) ==> event(IDone(exp(g,skA[]),exp(g,skB[]),s)) is true.
+-- Query event(IDoneE(exp(g,skA[]),exp(g,skB[]),gx_2,gy_2)) ==> event(RAlive(exp(g,skB[]),gx_2,gy_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 189 rules (84 with conclusion selected). Queue: 80 rules.
+400 rules inserted. Base: 344 rules (84 with conclusion selected). Queue: 110 rules.
+600 rules inserted. Base: 457 rules (101 with conclusion selected). Queue: 187 rules.
+800 rules inserted. Base: 569 rules (101 with conclusion selected). Queue: 192 rules.
+1000 rules inserted. Base: 654 rules (103 with conclusion selected). Queue: 229 rules.
+1200 rules inserted. Base: 728 rules (109 with conclusion selected). Queue: 219 rules.
+1400 rules inserted. Base: 750 rules (109 with conclusion selected). Queue: 237 rules.
+1600 rules inserted. Base: 837 rules (109 with conclusion selected). Queue: 244 rules.
+1800 rules inserted. Base: 964 rules (111 with conclusion selected). Queue: 272 rules.
+2000 rules inserted. Base: 1088 rules (111 with conclusion selected). Queue: 282 rules.
+2200 rules inserted. Base: 1257 rules (111 with conclusion selected). Queue: 172 rules.
+2400 rules inserted. Base: 1336 rules (111 with conclusion selected). Queue: 198 rules.
+2600 rules inserted. Base: 1429 rules (111 with conclusion selected). Queue: 228 rules.
+2800 rules inserted. Base: 1534 rules (111 with conclusion selected). Queue: 220 rules.
+3000 rules inserted. Base: 1626 rules (111 with conclusion selected). Queue: 176 rules.
+3200 rules inserted. Base: 1706 rules (111 with conclusion selected). Queue: 171 rules.
+3400 rules inserted. Base: 1770 rules (111 with conclusion selected). Queue: 153 rules.
+3600 rules inserted. Base: 1889 rules (111 with conclusion selected). Queue: 95 rules.
+3800 rules inserted. Base: 2020 rules (111 with conclusion selected). Queue: 64 rules.
+Starting query event(IDoneE(exp(g,skA[]),exp(g,skB[]),gx_2,gy_2)) ==> event(RAlive(exp(g,skB[]),gx_2,gy_2))
+goal reachable: b-event(RAlive(exp(g,skB[]),exp(g,x_1),exp(g,y_1))) -> event(IDoneE(exp(g,skA[]),exp(g,skB[]),exp(g,x_1),exp(g,y_1)))
+Abbreviations:
+x_1 = x[!1 = @sid]
+y_1 = y[gx_1 = exp(g,x_1),!1 = @sid_1]
+RESULT event(IDoneE(exp(g,skA[]),exp(g,skB[]),gx_2,gy_2)) ==> event(RAlive(exp(g,skB[]),gx_2,gy_2)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker_p1(probe_I[]) is true.
+
+Query not attacker_p1(probe_R[]) is true.
+
+Query event(RDone(exp(g,skA[]),exp(g,skB[]),s)) ==> event(IDone(exp(g,skA[]),exp(g,skB[]),s)) is true.
+
+Query event(IDoneE(exp(g,skA[]),exp(g,skB[]),gx_2,gy_2)) ==> event(RAlive(exp(g,skB[]),gx_2,gy_2)) is true.
+
+--------------------------------------------------------------
+
