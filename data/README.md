@@ -15,7 +15,8 @@ The master table of simulation parameters is **`calibration/calibration_paramete
 | `crypto_benchmarks/` | Oryx Embedded measured benchmarks on STM32F4 (Cortex-M4, 180 MHz) and STM32L4 (Cortex-M4, 80 MHz); ascon-c README (code size, cycles/byte tables) | oryx-embedded.com, github.com/ascon/ascon-c | Public web pages |
 | `standards/` | NIST SP 800-232; RFC 9528 (EDHOC), RFC 9529 (EDHOC traces), RFC 8613 (OSCORE), RFC 7748 (X25519), RFC 8032 (Ed25519), RFC 8439 (ChaCha20-Poly1305) | nist.gov, rfc-editor.org | Public |
 | `reference_papers/` | Rodrigues 2021 (DJI dataset paper), Jacomme 2023 (EDHOC formal analysis), Fujii & Aranha (Curve25519 on ARM, SBSeg version), Blanchet 2016 (ProVerif tutorial), ProVerif manual | arXiv, USENIX, SBC, INRIA | Open access |
-| `scripts/` | `build_calibration_tables.py` (regenerates `calibration/`) | This project | |
+| `attacks/uav_attack_dataset/` | UAV Attack Dataset: Ping DoS, GPS spoofing (SITL/HITL, 6 airframes) and live GPS jamming/spoofing flights (manual download, 684 MB zip) | Whelan et al., IEEE DataPort, doi:10.21227/00dg-0d12 | Open access (login) |
+| `scripts/` | `build_calibration_tables.py` (regenerates `calibration/`), `extract_attack_signatures.py` (builds `calibration/attack_signatures*.csv`) | This project | |
 
 Rebuild the tables: `python data/scripts/build_calibration_tables.py` (needs `pyulog`, `pandas`, `numpy`).
 
@@ -23,8 +24,7 @@ Rebuild the tables: `python data/scripts/build_calibration_tables.py` (needs `py
 
 | Item | Why it could not be downloaded | How to get it |
 |---|---|---|
-| UAV Attack Dataset (Whelan et al., doi:10.21227/00dg-0d12) | IEEE DataPort requires login | Free IEEE account, then ieee-dataport.org/open-access/uav-attack-dataset |
-| HITL UAV DoS & GPS spoofing (MAVLink) dataset | IEEE DataPort requires login | Same account: ieee-dataport.org/open-access/hitl-uav-dos-gps-spoofing-attacks-mavlink |
+| UAV Attack Dataset (Whelan et al., doi:10.21227/00dg-0d12), `UAVAttackData.zip` | IEEE DataPort requires login (obtained 13 Oct 2026; includes the former HITL DoS dataset) | Free IEEE account, ieee-dataport.org/open-access/uav-attack-dataset; save to `data/attacks/uav_attack_dataset/` and unzip |
 | WSN-DS dataset (optional) | Kaggle requires login | Kaggle account, search "WSN-DS" |
 | STM32F439 and STM32L4A6 datasheets (MCU run-mode current) | st.com blocks automated download | Download in a browser from st.com; fill the two `TODO` rows in `calibration_parameters.csv` |
 | Lenngren 2025, IACR ePrint 2025/523 | eprint.iacr.org blocks automated download | Open eprint.iacr.org/2025/523 in a browser |

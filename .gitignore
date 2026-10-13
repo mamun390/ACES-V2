@@ -38,3 +38,7 @@ research_proposal_ideas.*
 work_plan.*
 ACES-V2_Scope_Review.pdf
 build_perfect_pdfs.py
+
+# Attack datasets (IEEE DataPort / Kaggle, login required; not redistributed)
+data/attacks/*/*
+!data/attacks/*/.gitkeep
