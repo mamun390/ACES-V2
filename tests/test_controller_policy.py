@@ -25,19 +25,15 @@ def test_safety_invariant_on_grid():
 
 
 def test_level_monotone_in_threat_and_priority():
-    """More threat or higher priority never selects a lower level.
-
-    The crisp score itself is not strictly monotone (centroid defuzzification; dips up to
-    ~0.16 on this grid), but the quantised level is, which is the safety-relevant property.
-    """
-    lvl = lambda e, w, t: controller.raw_level(controller.fuzzy_score(e, w, t))
+    """More threat or higher priority never lowers the score or the selected level."""
+    s = controller.fuzzy_score
     for e in GRID:
         for w in GRID:
-            levels = [lvl(e, w, t) for t in GRID]
-            assert levels == sorted(levels)
+            scores = [s(e, w, t) for t in GRID]
+            assert all(b >= a - 1e-12 for a, b in zip(scores, scores[1:]))
         for t in GRID:
-            levels = [lvl(e, w, t) for w in GRID]
-            assert levels == sorted(levels)
+            scores = [s(e, w, t) for w in GRID]
+            assert all(b >= a - 1e-12 for a, b in zip(scores, scores[1:]))
 
 
 def test_expected_corners():

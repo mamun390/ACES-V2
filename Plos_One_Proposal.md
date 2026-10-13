@@ -194,7 +194,7 @@ The sender's choice is L = max(L_controller, MinLevel(type)). This replaces the 
 ### 4.5 Adaptive controller
 
 - **Inputs:** remaining battery E_rem ∈ [0, 1], message priority w_p ∈ [0, 1] from the policy table, filtered threat score τ ∈ [0, 1].
-- **Fuzzy inference:** Mamdani with three linguistic terms per input (27 rules) and centroid defuzzification, giving a score Ω ∈ [1, 3]. Level thresholds are 1.5 and 2.5.
+- **Fuzzy inference:** zero-order Takagi-Sugeno with three linguistic terms per input forming Ruspini partitions (memberships sum to 1), 27 rules with consequents 1–3, product AND and weighted average, giving a score Ω ∈ [1, 3]. Level thresholds are 1.5 and 2.5. This form is monotone by construction: more threat or higher priority never lowers Ω. A Mamdani/centroid design was rejected because the exhaustive check (Section 5.3) found 636 grid steps where a higher threat or priority selected a lower level.
 - **Hysteresis and dwell time:**
     - Raising the level happens immediately, which favours security.
     - Lowering the level requires Ω to fall below the threshold minus Δ (Δ = 0.15) and stay there for a dwell time t_d (default 5 s). This prevents chattering.
@@ -280,7 +280,7 @@ A short BAN-logic derivation of mutual key belief is included for readers famili
 ### 5.3 Controller safety check
 
 The safety invariant "L_final ≥ MinLevel(type)" and the hysteresis behaviour are checked in two ways:
-- **Exhaustively** on a fine grid of (E_rem, w_p, τ) for every message type, at a resolution of 0.01 per input.
+- **Exhaustively** on a fine grid of (E_rem, w_p, τ) for every message type, at a resolution of 0.01 per input (1,030,301 points). Result: the invariant holds everywhere and the level is monotone in threat and priority (`verification/CONTROLLER_RESULTS.md`).
 - With **property-based tests** that use random input sequences and check for chattering.
 
 ---
