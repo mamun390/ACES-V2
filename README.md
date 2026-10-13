@@ -1,6 +1,6 @@
 # ACES-V2
 
-**A Formally Verified, Downgrade-Resistant, Energy-Adaptive Security Protocol for Multi-Robot Swarms Using Ascon-AEAD128**
+**A Formally Verified, Downgrade-Resistant, Context-Adaptive Security Protocol for Multi-Robot Swarms Using Ascon-AEAD128**
 
 Research project targeting *PLOS ONE*. ACES-V2 adapts link security per message (three levels) using battery state, message priority and observed threat. It is built only on standardised primitives: X25519/EDHOC (RFC 9528) and Ascon-AEAD128 (NIST SP 800-232).
 
