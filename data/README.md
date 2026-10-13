@@ -26,7 +26,6 @@ Obtained manually on 13 Oct 2026: UAV Attack Dataset, STM32F439 and STM32L4A6 da
 
 | Item | Why it could not be downloaded | How to get it |
 |---|---|---|
-| UAV Attack Dataset (Whelan et al., doi:10.21227/00dg-0d12), `UAVAttackData.zip` | IEEE DataPort requires login (obtained 13 Oct 2026; includes the former HITL DoS dataset) | Free IEEE account, ieee-dataport.org/open-access/uav-attack-dataset; save to `data/attacks/uav_attack_dataset/` and unzip |
 | WSN-DS dataset (optional) | Kaggle requires login | Kaggle account, search "WSN-DS" |
 | Fujii & Aranha, Latincrypt 2017 (full version) | Original link is dead (404) | Search Springer LNCS / Google Scholar; the SBSeg version is included |
 | Wander et al. 2005 (PerCom) | Paywalled (IEEE Xplore) | University library access |

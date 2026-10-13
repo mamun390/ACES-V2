@@ -4,7 +4,7 @@
 
 Research project targeting *PLOS ONE*. ACES-V2 adapts link security per message (three levels) using battery state, message priority and observed threat. It is built only on standardised primitives: X25519/EDHOC (RFC 9528) and Ascon-AEAD128 (NIST SP 800-232).
 
-**Status:** planning and data collection complete; implementation in progress.
+**Status:** data collection complete; protocol core implemented and tested (173 tests); EDHOC handshake, verification and simulator next.
 
 ## Proposal
 
@@ -16,12 +16,20 @@ Research project targeting *PLOS ONE*. ACES-V2 adapts link security per message 
 data/            calibration tables, data README, download + processing scripts
   calibration/   calibration_parameters.csv (every simulation value with its source)
   scripts/       download_data.py, build_calibration_tables.py
-protocol/        ACES-V2 reference implementation            (in progress)
+protocol/        ACES-V2 reference implementation (Ascon-AEAD128, KDF, framing, replay, policy, controller, threat, governor, session)
+tests/           test suite incl. official Ascon KATs and RFC 7748 vectors (tests/vectors/)
 verification/    ProVerif models and controller safety check  (planned)
 simulation/      discrete-event swarm simulator               (planned)
 comparison/      baselines B1-B4 and ablations                (planned)
 results/         raw results, statistics, figures             (planned)
 paper/           manuscript                                    (planned)
+```
+
+## Running the tests
+
+```bash
+pip install -r requirements.txt
+python -m pytest
 ```
 
 ## Reproducing the data
