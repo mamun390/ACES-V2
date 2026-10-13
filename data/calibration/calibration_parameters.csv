@@ -21,11 +21,17 @@ crypto_m4,X25519 key generation / shared secret STM32F439 @180 MHz,8.8 / 8.9,ms,
 crypto_m4,X25519 key generation / shared secret STM32L4A6 @80 MHz,36.6 / 36.7,ms,verified,Oryx Embedded benchmark,data/crypto_benchmarks/oryx_crypto_benchmark_stm32l4.html,exceeds 15-30 ms budget: keep handshakes off the critical path
 crypto_m4,Ed25519 sign / verify STM32F439 @180 MHz,16.2 / 14.5,ms,verified,Oryx Embedded benchmark,data/crypto_benchmarks/oryx_crypto_benchmark_stm32f4.html,
 crypto_m4,Ed25519 sign / verify STM32L4A6 @80 MHz,65.7 / 60.4,ms,verified,Oryx Embedded benchmark,data/crypto_benchmarks/oryx_crypto_benchmark_stm32l4.html,verify too slow for critical broadcast at 80 MHz: use unicast fallback
-crypto_m4,X25519 optimised assembly Cortex-M4,441116,cycles,from abstract,Lenngren 2025 IACR ePrint 2025/523,,PDF not downloadable automatically (site blocks); ~2.5 ms at 180 MHz; best-case bound
+crypto_m4,X25519 optimised assembly Cortex-M4,441116,cycles,verified,Lenngren 2025 IACR ePrint 2025/523,data/reference_papers/Lenngren2025_X25519_CortexM4_eprint.pdf,"441116 cycles on Cortex-M4 (411061 on Cortex-M33 with DSP), abstract; ~2.5 ms at 180 MHz"
 crypto_m4,Ascon-AEAD128 code size ARMv7-M,1090,B,verified,ascon-c README code-size table,data/crypto_benchmarks/ascon-c_README.md,
 crypto_m4,Ascon-XOF128 code size ARMv7-M,632,B,verified,ascon-c README code-size table,data/crypto_benchmarks/ascon-c_README.md,
-mcu_power,STM32F439 run-mode current @180 MHz,TODO,mA,missing,ST STM32F439 datasheet (electrical characteristics),,download manually from st.com
-mcu_power,STM32L4A6 run-mode current @80 MHz,TODO,mA,missing,ST STM32L4A6 datasheet (electrical characteristics),,download manually from st.com
+mcu_power,STM32F439 run-mode current @180 MHz (all peripherals disabled / enabled),44 / 98,mA,verified,"ST STM32F439 datasheet Table 24-25 (typ, 25 C, code from flash, ART on)",data/datasheets/ST_STM32F439_datasheet.pdf,use 44 mA for CPU-bound crypto
+mcu_power,STM32F439 energy per cycle (derived),0.81,nJ/cycle,derived,3.3 V x 44 mA / 180 MHz,,
+mcu_power,STM32L4A6 run-mode current @80 MHz (all peripherals disabled),9.44,mA,verified,"ST STM32L4A6 datasheet Table 26 (typ, 25 C, Range 1, code from flash)",data/datasheets/ST_STM32L4A6_datasheet.pdf,datasheet headline: 91 uA/MHz (LDO)
+mcu_power,STM32L4A6 energy per cycle (derived),0.39,nJ/cycle,derived,3.3 V x 9.44 mA / 80 MHz,,
+crypto_energy,"Ascon-AEAD128 energy per byte, STM32L4A6 (derived)",30,nJ/B,derived,31.2 mW / 1.035 MB/s,,radio TX costs ~55x more per byte (1.67 uJ/B)
+crypto_energy,"Ascon-AEAD128 energy per byte, STM32F439 (derived)",62,nJ/B,derived,145 mW / 2.359 MB/s,,radio TX costs ~27x more per byte
+crypto_energy,"X25519 energy per operation, STM32L4A6 portable C (derived)",1.14,mJ,derived,31.2 mW x 36.6 ms,,
+crypto_energy,"X25519 energy per operation, optimised assembly on STM32L4A6 (derived)",0.17,mJ,derived,441116 cycles x 0.39 nJ/cycle,,best-case bound
 traffic,MAVLink 2 header + CRC overhead,12,B,standard,MAVLink 2 serialization spec,data/traffic_mavlink/common.xml,+13 B when signed
 traffic,HEARTBEAT wire size (MAVLink 2 unsigned),21,B,derived,common/minimal.xml,data/calibration/mavlink_message_sizes.csv,routine class
 traffic,COMMAND_LONG wire size (MAVLink 2 unsigned),45,B,derived,common.xml,data/calibration/mavlink_message_sizes.csv,critical class

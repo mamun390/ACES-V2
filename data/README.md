@@ -11,10 +11,10 @@ The master table of simulation parameters is **`calibration/calibration_paramete
 | `traffic_mavlink/` | MAVLink `common.xml`, `minimal.xml` message definitions | github.com/mavlink/mavlink | MIT |
 | `px4_logs/` | 5 real quadrotor flight logs (.ulg, 2026), `selected_logs.csv` with selection metadata | logs.px4.io public archive | CC-BY (PX4) |
 | `drone_energy_dji_m100/` | 209 flights: battery voltage/current, position, velocity, wind (`flights/flights/*.csv`), `parameters.csv`, README | Rodrigues et al. 2021, figshare doi:10.1184/R1/12683453.v3 | CC BY 4.0 |
-| `datasheets/` | TI CC2420, TI CC2520, Espressif ESP32 (+ extracted .txt) | ti.com, espressif.com | Manufacturer |
+| `datasheets/` | TI CC2420, TI CC2520, Espressif ESP32, ST STM32F439, ST STM32L4A6 (+ extracted .txt) | ti.com, espressif.com, st.com (STM32: manual download) | Manufacturer |
 | `crypto_benchmarks/` | Oryx Embedded measured benchmarks on STM32F4 (Cortex-M4, 180 MHz) and STM32L4 (Cortex-M4, 80 MHz); ascon-c README (code size, cycles/byte tables) | oryx-embedded.com, github.com/ascon/ascon-c | Public web pages |
 | `standards/` | NIST SP 800-232; RFC 9528 (EDHOC), RFC 9529 (EDHOC traces), RFC 8613 (OSCORE), RFC 7748 (X25519), RFC 8032 (Ed25519), RFC 8439 (ChaCha20-Poly1305) | nist.gov, rfc-editor.org | Public |
-| `reference_papers/` | Rodrigues 2021 (DJI dataset paper), Jacomme 2023 (EDHOC formal analysis), Fujii & Aranha (Curve25519 on ARM, SBSeg version), Blanchet 2016 (ProVerif tutorial), ProVerif manual | arXiv, USENIX, SBC, INRIA | Open access |
+| `reference_papers/` | Rodrigues 2021 (DJI dataset paper), Jacomme 2023 (EDHOC formal analysis), Fujii & Aranha (Curve25519 on ARM, SBSeg version), Lenngren 2025 (X25519 on Cortex-M4), Almomani 2016 (WSN-DS), Blanchet 2016 (ProVerif tutorial), ProVerif manual | arXiv, USENIX, SBC, INRIA | Open access |
 | `attacks/uav_attack_dataset/` | UAV Attack Dataset: Ping DoS, GPS spoofing (SITL/HITL, 6 airframes) and live GPS jamming/spoofing flights (manual download, 684 MB zip) | Whelan et al., IEEE DataPort, doi:10.21227/00dg-0d12 | Open access (login) |
 | `scripts/` | `build_calibration_tables.py` (regenerates `calibration/`), `extract_attack_signatures.py` (builds `calibration/attack_signatures*.csv`) | This project | |
 
@@ -22,14 +22,13 @@ Rebuild the tables: `python data/scripts/build_calibration_tables.py` (needs `py
 
 ## Must be obtained manually
 
+Obtained manually on 13 Oct 2026: UAV Attack Dataset, STM32F439 and STM32L4A6 datasheets, Lenngren 2025, Almomani 2016. Still missing:
+
 | Item | Why it could not be downloaded | How to get it |
 |---|---|---|
 | UAV Attack Dataset (Whelan et al., doi:10.21227/00dg-0d12), `UAVAttackData.zip` | IEEE DataPort requires login (obtained 13 Oct 2026; includes the former HITL DoS dataset) | Free IEEE account, ieee-dataport.org/open-access/uav-attack-dataset; save to `data/attacks/uav_attack_dataset/` and unzip |
 | WSN-DS dataset (optional) | Kaggle requires login | Kaggle account, search "WSN-DS" |
-| STM32F439 and STM32L4A6 datasheets (MCU run-mode current) | st.com blocks automated download | Download in a browser from st.com; fill the two `TODO` rows in `calibration_parameters.csv` |
-| Lenngren 2025, IACR ePrint 2025/523 | eprint.iacr.org blocks automated download | Open eprint.iacr.org/2025/523 in a browser |
 | Fujii & Aranha, Latincrypt 2017 (full version) | Original link is dead (404) | Search Springer LNCS / Google Scholar; the SBSeg version is included |
-| Almomani et al. 2016 (WSN-DS paper) | Publisher blocks automated download | Wiley / Hindawi in a browser (open access) |
 | Wander et al. 2005 (PerCom) | Paywalled (IEEE Xplore) | University library access |
 
 ## Notes on data quality
