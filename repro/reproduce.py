@@ -143,14 +143,13 @@ def main():
             if c in ("p", "p_holm"):
                 bad = ((a < 0.05) != (b < 0.05)) & a.notna()
             elif pd.api.types.is_numeric_dtype(a):
-                bad = ~((a - b).abs() <= 1e-9 * a.abs().clip(lower=1.0)) & ~(a.isna() & b.isna())
+                bad = ~((a == b) | ((a - b).abs() <= 1e-9 * a.abs().clip(lower=1.0)) | (a.isna() & b.isna()))
             else:
                 bad = a.astype(str) != b.astype(str)
             if bad.any():
                 mismatches.append(f"{f}:{c} ({int(bad.sum())} values)")
     with open(os.path.join(LOGS, "06_numeric_check.log"), "w", encoding="utf-8") as fh:
-        fh.write("
-".join(mismatches) or "all numeric values and significance decisions identical")
+        fh.write("\n".join(mismatches) or "all numeric values and significance decisions identical")
     add("6a. Analysis numbers", rc == 0 and not mismatches, time.time() - t0, "06_numeric_check.log",
         "(all values and significance decisions identical)" if not mismatches else f"({len(mismatches)} mismatches)")
     lock = {}
