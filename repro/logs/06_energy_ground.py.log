@@ -1,4 +1,4 @@
-$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe energy_ground.py
+$ python energy_ground.py
 
  n_robots           protocol  active_mW  total_mW  lifetime_h  energy_per_delivered_mJ
        25            ACES-V2     11.171    56.937     131.725                    0.238

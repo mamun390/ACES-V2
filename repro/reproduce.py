@@ -39,7 +39,9 @@ def sh(cmd, log, cwd=ROOT, timeout=7200):
     t0 = time.time()
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
     with open(os.path.join(LOGS, log), "w", encoding="utf-8") as f:
-        f.write(f"$ {' '.join(cmd)}\n\n{p.stdout}\n{p.stderr}")
+        shown = ["python" if c == sys.executable else
+                 ("<proverif>" if os.path.basename(c).lower().startswith("proverif") else c) for c in cmd]
+        f.write(f"$ {' '.join(shown)}\n\n{p.stdout}\n{p.stderr}")   # no local paths in committed logs
     return p.returncode, time.time() - t0, p.stdout
 
 

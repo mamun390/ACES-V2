@@ -1,4 +1,4 @@
-$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe sensitivity.py
+$ python sensitivity.py
 
              setting             versus                    metric   rel        p
             Baseline    B1 EDHOC+OSCORE airtime_per_robot_s_per_s  2.94 0.000002

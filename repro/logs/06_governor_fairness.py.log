@@ -1,4 +1,4 @@
-$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe governor_fairness.py
+$ python governor_fairness.py
 
     battery         protocol  share_L3_cls1  share_L3_cls3  airtime_per_robot_s_per_s  budget_used_share  escalations_denied_budget  lowbatt_noncritical_requests  lowbatt_noncritical_granted
 100 -> 40 %   A3 no governor         0.3722            1.0                     0.0315                NaN                     0.0000                        0.0000                       0.0000

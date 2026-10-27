@@ -1,4 +1,4 @@
-$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe results/downgrade_attack.py
+$ python results/downgrade_attack.py
 
 variant                 ACES-V2  no binding, no policy  no level binding  no receiver policy
 attack                                                                                      
