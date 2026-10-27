@@ -1,0 +1,27 @@
+S1 B4 Q-learning seed=44 {'n_robots': 10}: IDENTICAL
+S1 B4 Q-learning seed=5 {'n_robots': 25}: IDENTICAL
+S1 B2 X25519+ChaCha20 seed=31 {'n_robots': 50}: IDENTICAL
+S2 B2 X25519+ChaCha20 seed=15 {'n_robots': 25, 'extra_loss': 0.3}: IDENTICAL
+S2 B2 X25519+ChaCha20 seed=3 {'n_robots': 25, 'extra_loss': 0.4}: IDENTICAL
+S2 B3 Static Ascon L3 seed=16 {'n_robots': 25, 'extra_loss': 0.0}: IDENTICAL
+S4 ACES-V2 seed=19 {'n_robots': 25, 'n_attackers': 2, 'dos_rate': 20.0}: IDENTICAL
+S4 A3 no governor seed=16 {'n_robots': 25, 'n_attackers': 2, 'dos_rate': 50.0}: IDENTICAL
+S4 ACES-V2 seed=7 {'n_robots': 25, 'n_attackers': 2, 'dos_rate': 100.0}: IDENTICAL
+S5 B1 EDHOC+OSCORE seed=6 {'n_robots': 25, 'jam_rise_db': 20.0, 'jam_radius': 300.0}: IDENTICAL
+S5 B3 Static Ascon L3 seed=12 {'n_robots': 25, 'jam_rise_db': 20.0, 'jam_radius': 300.0}: IDENTICAL
+S5 B1 EDHOC+OSCORE seed=15 {'n_robots': 25, 'jam_rise_db': 20.0, 'jam_radius': 300.0}: IDENTICAL
+S8 B4 Q-learning seed=3 {'n_robots': 25, 'mobility': 'rwp', 'speed': (0.5, 2.0)}: IDENTICAL
+S8 ACES-V2 seed=3 {'n_robots': 25, 'mobility': 'rwp', 'speed': (0.5, 2.0)}: IDENTICAL
+S8 B1 EDHOC+OSCORE seed=12 {'n_robots': 25, 'mobility': 'rwp', 'speed': (0.5, 2.0)}: IDENTICAL
+S9 B3 Static Ascon L3 seed=17 {'n_robots': 25, 'path_loss_exp': 2.0}: IDENTICAL
+S9 B1 EDHOC+OSCORE seed=9 {'n_robots': 25, 'pos_rate': 5.0}: IDENTICAL
+S9 B3 Static Ascon L3 seed=11 {'n_robots': 25, 'path_loss_exp': 2.0}: IDENTICAL
+S10 ACES-V2 rho=4% seed=21 {'n_robots': 25, 'n_attackers': 2, 'dos_rate': 100.0, 'battery_start': 0.3, 'battery_end': 0.05}: IDENTICAL
+S10 ACES-V2 seed=4 {'n_robots': 25, 'n_attackers': 2, 'dos_rate': 100.0}: IDENTICAL
+S10 A3 no governor seed=21 {'n_robots': 25, 'n_attackers': 2, 'dos_rate': 100.0, 'battery_start': 0.3, 'battery_end': 0.05}: IDENTICAL
+S11 B4 Q-learning seed=6 {'n_robots': 25, 'n_attackers': 2, 'dos_rate': 50.0}: IDENTICAL
+S11 B4F Q-learning + MinLevel seed=24 {'n_robots': 25, 'n_attackers': 2, 'dos_rate': 50.0}: IDENTICAL
+S11 B4F Q-learning + MinLevel seed=24 {'n_robots': 25}: IDENTICAL
+S7 ACES-V2 seed=18 {'n_robots': 25, 'mobility': 'rwp', 'speed': (2.0, 8.0)}: IDENTICAL
+S7 ACES-V2 seed=24 {'n_robots': 25, 'mobility': 'rwp', 'speed': (8.0, 15.0)}: IDENTICAL
+S7 B1 EDHOC+OSCORE seed=8 {'n_robots': 25, 'mobility': 'rwp', 'speed': (2.0, 8.0)}: IDENTICAL

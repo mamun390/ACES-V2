@@ -1,0 +1,34 @@
+$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe node_capture.py
+
+                  mission           protocol        class  window  share
+    Drone flight (25 min)            ACES-V2      Routine   647.0   43.5
+    Drone flight (25 min)            ACES-V2 Coordination   261.0   17.7
+    Drone flight (25 min)            ACES-V2     Critical    30.0    2.3
+    Drone flight (25 min)    B1 EDHOC+OSCORE      Routine   750.0   50.3
+    Drone flight (25 min)    B1 EDHOC+OSCORE Coordination   750.0   50.3
+    Drone flight (25 min)    B1 EDHOC+OSCORE     Critical   750.0   50.3
+    Drone flight (25 min) B2 X25519+ChaCha20      Routine   750.0   50.3
+    Drone flight (25 min) B2 X25519+ChaCha20 Coordination   750.0   50.3
+    Drone flight (25 min) B2 X25519+ChaCha20     Critical   750.0   50.3
+    Drone flight (25 min) B3 Static Ascon L3      Routine    30.0    2.3
+    Drone flight (25 min) B3 Static Ascon L3 Coordination    30.0    2.3
+    Drone flight (25 min) B3 Static Ascon L3     Critical    30.0    2.3
+    Drone flight (25 min)      B4 Q-learning      Routine   614.0   41.2
+    Drone flight (25 min)      B4 Q-learning Coordination   614.0   41.2
+    Drone flight (25 min)      B4 Q-learning     Critical   607.0   40.8
+Ground robot shift (12 h)            ACES-V2      Routine  1755.0    4.1
+Ground robot shift (12 h)            ACES-V2 Coordination   299.0    0.7
+Ground robot shift (12 h)            ACES-V2     Critical    30.0    0.1
+Ground robot shift (12 h)    B1 EDHOC+OSCORE      Routine 21600.0   50.0
+Ground robot shift (12 h)    B1 EDHOC+OSCORE Coordination 21600.0   50.0
+Ground robot shift (12 h)    B1 EDHOC+OSCORE     Critical 21600.0   50.0
+Ground robot shift (12 h) B2 X25519+ChaCha20      Routine 21600.0   50.0
+Ground robot shift (12 h) B2 X25519+ChaCha20 Coordination 21600.0   50.0
+Ground robot shift (12 h) B2 X25519+ChaCha20     Critical 21600.0   50.0
+Ground robot shift (12 h) B3 Static Ascon L3      Routine    30.0    0.1
+Ground robot shift (12 h) B3 Static Ascon L3 Coordination    30.0    0.1
+Ground robot shift (12 h) B3 Static Ascon L3     Critical    30.0    0.1
+Ground robot shift (12 h)      B4 Q-learning      Routine  1649.0    3.8
+Ground robot shift (12 h)      B4 Q-learning Coordination  1649.0    3.8
+Ground robot shift (12 h)      B4 Q-learning     Critical  1628.0    3.8
+

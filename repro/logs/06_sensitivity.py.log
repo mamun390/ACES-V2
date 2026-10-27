@@ -1,0 +1,32 @@
+$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe sensitivity.py
+
+             setting             versus                    metric   rel        p
+            Baseline    B1 EDHOC+OSCORE airtime_per_robot_s_per_s  2.94 0.000002
+            Baseline    B1 EDHOC+OSCORE                     pdr_2 -1.04 0.013617
+            Baseline B3 Static Ascon L3 airtime_per_robot_s_per_s -3.43 0.000002
+            Baseline B3 Static Ascon L3                     pdr_2  0.85 0.063723
+Path-loss exponent 2    B1 EDHOC+OSCORE airtime_per_robot_s_per_s  3.17 0.000002
+Path-loss exponent 2    B1 EDHOC+OSCORE                     pdr_2 -0.90 0.000004
+Path-loss exponent 2 B3 Static Ascon L3 airtime_per_robot_s_per_s -3.37 0.000002
+Path-loss exponent 2 B3 Static Ascon L3                     pdr_2  0.55 0.000395
+Path-loss exponent 3    B1 EDHOC+OSCORE airtime_per_robot_s_per_s  3.07 0.000002
+Path-loss exponent 3    B1 EDHOC+OSCORE                     pdr_2 -0.61 0.368277
+Path-loss exponent 3 B3 Static Ascon L3 airtime_per_robot_s_per_s -3.31 0.000002
+Path-loss exponent 3 B3 Static Ascon L3                     pdr_2  1.37 0.008308
+  Position rate 5 Hz    B1 EDHOC+OSCORE airtime_per_robot_s_per_s  1.47 0.000002
+  Position rate 5 Hz    B1 EDHOC+OSCORE                     pdr_2 -0.71 0.000063
+  Position rate 5 Hz B3 Static Ascon L3 airtime_per_robot_s_per_s -4.81 0.000002
+  Position rate 5 Hz B3 Static Ascon L3                     pdr_2  0.48 0.063723
+ Position rate 20 Hz    B1 EDHOC+OSCORE airtime_per_robot_s_per_s  3.82 0.000002
+ Position rate 20 Hz    B1 EDHOC+OSCORE                     pdr_2 -2.04 0.000586
+ Position rate 20 Hz B3 Static Ascon L3 airtime_per_robot_s_per_s -2.20 0.000002
+ Position rate 20 Hz B3 Static Ascon L3                     pdr_2  0.79 0.105398
+        4 neighbours    B1 EDHOC+OSCORE airtime_per_robot_s_per_s  3.01 0.000002
+        4 neighbours    B1 EDHOC+OSCORE                     pdr_2 -0.96 0.017181
+        4 neighbours B3 Static Ascon L3 airtime_per_robot_s_per_s -3.36 0.000002
+        4 neighbours B3 Static Ascon L3                     pdr_2  0.92 0.021484
+       10 neighbours    B1 EDHOC+OSCORE airtime_per_robot_s_per_s  2.88 0.000002
+       10 neighbours    B1 EDHOC+OSCORE                     pdr_2 -0.77 0.007296
+       10 neighbours B3 Static Ascon L3 airtime_per_robot_s_per_s -3.08 0.000002
+       10 neighbours B3 Static Ascon L3                     pdr_2  1.22 0.000048
+

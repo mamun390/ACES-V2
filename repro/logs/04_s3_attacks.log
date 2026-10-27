@@ -1,0 +1,12 @@
+$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe results/downgrade_attack.py
+
+variant                 ACES-V2  no binding, no policy  no level binding  no receiver policy
+attack                                                                                      
+blind_tag_L1                  0                      0                 0                   0
+forge_critical_L1             0                    500                 0                 500
+forge_critical_L3             0                    500               500                   0
+relabel_coord_to_L1           0                    500                 0                   0
+relabel_critical_to_L1        0                    500                 0                   0
+relabel_critical_to_L2        0                    500                 0                   0
+replay_critical               0                      0                 0                   0
+

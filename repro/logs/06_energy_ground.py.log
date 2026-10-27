@@ -1,0 +1,39 @@
+$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe energy_ground.py
+
+ n_robots           protocol  active_mW  total_mW  lifetime_h  energy_per_delivered_mJ
+       25            ACES-V2     11.171    56.937     131.725                    0.238
+       25    B1 EDHOC+OSCORE     11.018    57.094     131.363                    0.233
+       25 B2 X25519+ChaCha20     12.311    56.788     132.071                    0.268
+       25 B3 Static Ascon L3     11.543    56.926     131.751                    0.247
+       25      B4 Q-learning     10.203    56.874     131.870                    0.214
+       50            ACES-V2     12.082    56.936     131.726                    0.247
+       50    B1 EDHOC+OSCORE     11.922    57.118     131.306                    0.242
+       50 B2 X25519+ChaCha20     13.344    56.801     132.041                    0.281
+       50 B3 Static Ascon L3     12.474    56.925     131.753                    0.258
+       50      B4 Q-learning     11.053    56.891     131.832                    0.221
+ n_robots             versus                  metric  relative_diff      p  p_holm
+       25    B1 EDHOC+OSCORE               active_mW         0.0139 0.0000  0.0000
+       25    B1 EDHOC+OSCORE                total_mW        -0.0028 0.0000  0.0000
+       25    B1 EDHOC+OSCORE energy_per_delivered_mJ         0.0194 0.0000  0.0000
+       25 B2 X25519+ChaCha20               active_mW        -0.0926 0.0000  0.0000
+       25 B2 X25519+ChaCha20                total_mW         0.0026 0.0000  0.0000
+       25 B2 X25519+ChaCha20 energy_per_delivered_mJ        -0.1138 0.0000  0.0000
+       25 B3 Static Ascon L3               active_mW        -0.0322 0.0000  0.0000
+       25 B3 Static Ascon L3                total_mW         0.0002 0.0137  0.0273
+       25 B3 Static Ascon L3 energy_per_delivered_mJ        -0.0380 0.0000  0.0000
+       25      B4 Q-learning               active_mW         0.0949 0.0000  0.0000
+       25      B4 Q-learning                total_mW         0.0011 0.0000  0.0000
+       25      B4 Q-learning energy_per_delivered_mJ         0.1124 0.0000  0.0000
+       50    B1 EDHOC+OSCORE               active_mW         0.0134 0.0000  0.0000
+       50    B1 EDHOC+OSCORE                total_mW        -0.0032 0.0000  0.0000
+       50    B1 EDHOC+OSCORE energy_per_delivered_mJ         0.0215 0.0000  0.0000
+       50 B2 X25519+ChaCha20               active_mW        -0.0945 0.0000  0.0000
+       50 B2 X25519+ChaCha20                total_mW         0.0024 0.0000  0.0000
+       50 B2 X25519+ChaCha20 energy_per_delivered_mJ        -0.1218 0.0000  0.0000
+       50 B3 Static Ascon L3               active_mW        -0.0314 0.0000  0.0000
+       50 B3 Static Ascon L3                total_mW         0.0002 0.0310  0.0310
+       50 B3 Static Ascon L3 energy_per_delivered_mJ        -0.0417 0.0000  0.0000
+       50      B4 Q-learning               active_mW         0.0932 0.0000  0.0000
+       50      B4 Q-learning                total_mW         0.0008 0.0000  0.0000
+       50      B4 Q-learning energy_per_delivered_mJ         0.1168 0.0000  0.0000
+

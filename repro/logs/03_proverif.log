@@ -1,0 +1,7 @@
+$ C:\Users\Mamun\AppData\Local\Temp\claude\E--R-1\d0b16a7b-a395-4b71-b070-27c3fbdeb55c\scratchpad\repro4\venv\Scripts\python.exe verification/run_proverif.py --proverif <proverif>
+
+handshake: OK (8.2 s) ['true', 'true', 'true', 'true']
+record_full: OK (0.0 s) ['true', 'true', 'true', 'true', 'true']
+record_no_level_binding: OK (0.0 s) ['false', 'false', 'false', 'true', 'true']
+record_no_receiver_policy: OK (0.0 s) ['true', 'false', 'false', 'false', 'true']
+
