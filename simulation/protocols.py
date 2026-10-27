@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from protocol import controller as ctl
-from protocol.governor import Governor
+from protocol.governor import LOW_BATTERY, Governor
 from protocol.policy import MsgClass
 from protocol.threat import ThreatEstimator
 
@@ -57,7 +57,14 @@ PROFILES = {
     "A3 no governor": Profile("A3 no governor", ACES_OVERHEAD, "ascon", EDHOC, True, adaptive="aces",
                               governor=False),
     "A4 fixed L2": Profile("A4 fixed L2", ACES_OVERHEAD, "ascon", EDHOC, True, adaptive="fixed", fixed_level=2),
+    # fairness check for B4: the same Q-learning with the ACES-V2 MinLevel floor and receiver policy
+    "B4F Q-learning + MinLevel": Profile("B4F Q-learning + MinLevel", ACES_OVERHEAD, "ascon", EDHOC, True,
+                                         adaptive="qlearn"),
 }
+# governor budget sweep (S10): rho = share of the mission's application bytes that escalation may add
+for _rho in (0.005, 0.01, 0.02, 0.04):
+    _name = f"ACES-V2 rho={_rho * 100:g}%"
+    PROFILES[_name] = Profile(_name, ACES_OVERHEAD, "ascon", EDHOC, True, adaptive="aces", extra={"rho": _rho})
 
 
 class LevelChooser:
@@ -76,6 +83,9 @@ class LevelChooser:
         self.last = None
         self.switches = 0
         self._prev = {}
+        self.esc_requests = 0            # desired level above the MinLevel floor
+        self.lowbatt_requests = 0        # ... while battery < 15 % for non-critical traffic
+        self.lowbatt_granted = 0         # ... and actually escalated
 
     def choose(self, cls: int, battery: float, now: float) -> int:
         p = self.p
@@ -93,10 +103,18 @@ class LevelChooser:
         if desired != self._prev.get(cls, desired):
             self.switches += 1
         self._prev[cls] = desired
-        if self.gov is None or desired <= floor:
+        if desired <= floor:
+            return desired
+        self.esc_requests += 1
+        low = battery < LOW_BATTERY and cls != 3
+        self.lowbatt_requests += low
+        if self.gov is None:
+            self.lowbatt_granted += low
             return desired
         extra = p.overhead[desired] - p.overhead[floor]
-        return desired if self.gov.allow_escalation(battery, MsgClass(cls), extra) else floor
+        ok = self.gov.allow_escalation(battery, MsgClass(cls), extra)
+        self.lowbatt_granted += low and ok
+        return desired if ok else floor
 
     def learn(self, reward_fn):
         """Q-learning update after each decision (B4)."""

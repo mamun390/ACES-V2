@@ -1,0 +1,29 @@
+variant,attack,attempts,accepted,critical_accepted_below_L3
+ACES-V2,relabel_critical_to_L1,500,0,0
+ACES-V2,relabel_critical_to_L2,500,0,0
+ACES-V2,relabel_coord_to_L1,500,0,0
+ACES-V2,forge_critical_L1,500,0,0
+ACES-V2,forge_critical_L3,500,0,0
+ACES-V2,replay_critical,500,0,0
+ACES-V2,blind_tag_L1,500,0,0
+no receiver policy,relabel_critical_to_L1,500,0,0
+no receiver policy,relabel_critical_to_L2,500,0,0
+no receiver policy,relabel_coord_to_L1,500,0,0
+no receiver policy,forge_critical_L1,500,500,500
+no receiver policy,forge_critical_L3,500,0,0
+no receiver policy,replay_critical,500,0,0
+no receiver policy,blind_tag_L1,500,0,0
+no level binding,relabel_critical_to_L1,500,0,0
+no level binding,relabel_critical_to_L2,500,0,0
+no level binding,relabel_coord_to_L1,500,0,0
+no level binding,forge_critical_L1,500,0,0
+no level binding,forge_critical_L3,500,500,0
+no level binding,replay_critical,500,0,0
+no level binding,blind_tag_L1,500,0,0
+"no binding, no policy",relabel_critical_to_L1,500,500,500
+"no binding, no policy",relabel_critical_to_L2,500,500,500
+"no binding, no policy",relabel_coord_to_L1,500,500,0
+"no binding, no policy",forge_critical_L1,500,500,500
+"no binding, no policy",forge_critical_L3,500,500,0
+"no binding, no policy",replay_critical,500,0,0
+"no binding, no policy",blind_tag_L1,500,0,0

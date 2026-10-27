@@ -15,7 +15,8 @@ max(controller level, MinLevel(type)) - see policy.sender_level.
 """
 from itertools import product
 
-BATTERY_RTL = 0.05      # at or below: return-to-launch / safe landing instead of weakening security
+BATTERY_RTL = 0.05      # intended mission-level trigger (return-to-launch / safe landing); NOT used by the
+                        # protocol code or the simulator - documented interface only (docs/SECURITY_SPEC.md)
 THRESHOLDS = (1.5, 2.5)  # Omega boundaries between levels 1|2 and 2|3
 DELTA = 0.15
 DWELL_S = 5.0

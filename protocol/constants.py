@@ -25,4 +25,5 @@ LEVELS = {
 }
 
 REPLAY_WINDOW = 64
+MAX_DECRYPT_FAILURES = 2**32   # NIST SP 800-232 R5: decryption failures per key (64-128-bit tags)
 FLAG_KEY_PHASE = 0x01  # flags bit 0: key phase (flips on each L1/L2 key update)

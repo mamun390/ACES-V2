@@ -42,6 +42,13 @@ SCENARIOS = {
            [{"n_robots": 25, "path_loss_exp": x} for x in (2.0, 3.0)]
            + [{"n_robots": 25, "pos_rate": r} for r in (5.0, 20.0)]
            + [{"n_robots": 25, "mean_neighbours": k} for k in (4.0, 10.0)], 20),
+    "S10": ("Governor and low-battery rule under a strong denial-of-sleep attack (25 robots, 100 forged frames/s)",
+            ["ACES-V2", "ACES-V2 rho=4%", "ACES-V2 rho=2%", "ACES-V2 rho=1%", "ACES-V2 rho=0.5%", "A3 no governor"],
+            [{"n_robots": 25, "n_attackers": 2, "dos_rate": 100.0},
+             {"n_robots": 25, "n_attackers": 2, "dos_rate": 100.0, "battery_start": 0.30, "battery_end": 0.05}], 30),
+    "S11": ("Fairness check: Q-learning with the ACES-V2 MinLevel floor (25 robots)",
+            ["ACES-V2", "B4 Q-learning", "B4F Q-learning + MinLevel"],
+            [{"n_robots": 25}, {"n_robots": 25, "n_attackers": 2, "dos_rate": 50.0}], 30),
     "S7": ("Mobility: static, random waypoint slow/fast, flocking", ["ACES-V2", "B1 EDHOC+OSCORE", "B3 Static Ascon L3"],
            [{"n_robots": 25, "mobility": "static"},
             {"n_robots": 25, "mobility": "rwp", "speed": (2.0, 8.0)},
@@ -50,7 +57,7 @@ SCENARIOS = {
 }
 
 CONFIG_KEYS = ["n_robots", "extra_loss", "n_attackers", "dos_rate", "jam_rise_db", "mobility", "speed",
-               "path_loss_exp", "pos_rate", "mean_neighbours"]
+               "path_loss_exp", "pos_rate", "mean_neighbours", "battery_start", "battery_end"]
 DEFAULTS = {k: getattr(SimConfig(), k) for k in CONFIG_KEYS}
 
 

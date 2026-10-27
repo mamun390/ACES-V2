@@ -125,3 +125,21 @@ def test_level3_needs_new_handshake_after_t3():
     a, _ = pair(now=0)
     assert not a.needs_handshake(LEVELS[3].rekey_s - 1)
     assert a.needs_handshake(LEVELS[3].rekey_s)
+
+
+def test_decryption_failure_limit_forces_rekey(monkeypatch):
+    """NIST SP 800-232 R5: after the failure limit the key is no longer used for decryption."""
+    from protocol import constants
+    monkeypatch.setattr(constants, "MAX_DECRYPT_FAILURES", 3)
+    a, b = pair()
+    good = a.seal(1, HEARTBEAT, b"x", 0)
+    for _ in range(3):
+        bad = bytearray(a.seal(1, HEARTBEAT, b"y", 0))
+        bad[-1] ^= 1
+        with pytest.raises(RejectError) as e:
+            b.open(bytes(bad), 0)
+        assert e.value.reason == "auth"
+    with pytest.raises(RejectError) as e:
+        b.open(good, 0)
+    assert e.value.reason == "key_exhausted"
+    assert b.needs_handshake(0)

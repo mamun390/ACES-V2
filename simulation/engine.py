@@ -462,6 +462,14 @@ class Simulation:
         out["drops_cca"] = m["drop_cca_data"]
         out["mean_tau"] = float(np.mean(self.tau_trace)) if self.tau_trace else 0.0
         out["level_switches"] = sum(c.switches for c in self.choosers)
+        govs = [c.gov for c in self.choosers if c.gov is not None]
+        out["escalation_requests"] = sum(c.esc_requests for c in self.choosers)
+        out["escalations_granted"] = sum(g.granted for g in govs) if govs else out["escalation_requests"]
+        out["escalations_denied_budget"] = sum(g.denied_budget for g in govs)
+        out["escalations_denied_low_battery"] = sum(g.denied_low_battery for g in govs)
+        out["lowbatt_noncritical_requests"] = sum(c.lowbatt_requests for c in self.choosers)
+        out["lowbatt_noncritical_granted"] = sum(c.lowbatt_granted for c in self.choosers)
+        out["budget_used_share"] = (sum(g.spent for g in govs) / sum(g.budget for g in govs)) if govs else float("nan")
         e_tx = sum(nd.tx_time for nd in self.nodes[: self.n]) * P.V_SUPPLY * P.I_TX
         e_rx = sum(nd.rx_time for nd in self.nodes[: self.n]) * P.V_SUPPLY * P.I_RX
         e_cpu = sum(nd.cpu_time for nd in self.nodes[: self.n]) * P.MCU_POWER

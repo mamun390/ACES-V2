@@ -17,7 +17,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
-from analyze import COLORS, FIG, MARKERS, SUMMARY, style  # noqa: E402
+from analyze import COLORS, FIG, MARKERS, SUMMARY, holm, style  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROTOS = ["B1 EDHOC+OSCORE", "B3 Static Ascon L3"]
@@ -58,6 +58,9 @@ def main():
                              "ci95": stats.t.ppf(0.975, len(rel) - 1) * rel.std(ddof=1) / np.sqrt(len(rel)),
                              "p": stats.wilcoxon(a, b).pvalue if not np.allclose(a, b) else 1.0})
     out = pd.DataFrame(rows)
+    out["p_holm"] = np.nan
+    for m, idx in out.groupby("metric").groups.items():       # Holm per metric (14 comparisons each)
+        out.loc[idx, "p_holm"] = holm(out.loc[idx, "p"].values)
     out.to_csv(os.path.join(SUMMARY, "S9_sensitivity.csv"), index=False, float_format="%.4g")
 
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.4), sharey=True)

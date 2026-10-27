@@ -8,6 +8,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from . import policy
+from . import constants
 from .constants import FLAG_KEY_PHASE, LEVELS
 from .crypto import aead_decrypt, aead_encrypt
 from .framing import FrameError, encode_header, parse
@@ -16,7 +17,7 @@ from .replay import ReplayWindow, reconstruct
 
 
 class RejectError(Exception):
-    """Frame rejected. `reason` is one of: parse, unknown_kid, replay, auth, policy, stale."""
+    """Frame rejected. `reason` is one of: parse, unknown_kid, replay, auth, policy, key_exhausted."""
 
     def __init__(self, reason: str):
         super().__init__(reason)
@@ -31,6 +32,7 @@ class _LevelState:
     started: float
     epoch: int = 0
     seq: int = 0
+    failures: int = 0          # AEAD verification failures under the current key
     keys: TrafficKeys = None
     window: ReplayWindow = field(default_factory=ReplayWindow)
 
@@ -45,6 +47,7 @@ class _LevelState:
         self.secret = update_secret(self.secret)   # previous secret is dropped here
         self.epoch += 1
         self.seq = 0
+        self.failures = 0
         self.started = now
         self.keys = derive_traffic_keys(self.secret, self.level, self.direction, self.epoch)
         self.window = ReplayWindow()
@@ -69,8 +72,10 @@ class Session:
         return secret + bytes([level])
 
     def needs_handshake(self, now: float) -> bool:
-        """Level-3 freshness: a new handshake is due after T3."""
-        return now - self.created >= LEVELS[3].rekey_s
+        """A new handshake is due after T3 (Level-3 freshness) or when a receive key reached the
+        SP 800-232 decryption-failure limit."""
+        exhausted = any(st.failures >= constants.MAX_DECRYPT_FAILURES for st in self.rx.values())
+        return exhausted or now - self.created >= LEVELS[3].rekey_s
 
     # ------------------------------------------------------------------ send
     def seal(self, level: int, msg_type: int, body: bytes, now: float) -> bytes:
@@ -105,15 +110,19 @@ class Session:
         if not next_epoch and not st.window.check(seq):  # early rejection, no AEAD work
             return self._reject("replay")
 
+        if st.failures >= constants.MAX_DECRYPT_FAILURES:  # SP 800-232 R5: key must be replaced
+            return self._reject("key_exhausted")
         if next_epoch:
             keys, new_secret = st.peek_next()
         else:
             keys = st.keys
         plaintext = aead_decrypt(keys.key, make_nonce(keys.iv, self.peer_id, seq), ad, data, spec.tag_len)
         if plaintext is None or len(plaintext) < 1:
+            st.failures += 1
             return self._reject("auth")
         if next_epoch:                                   # authenticated: move to the new epoch
             st.secret, st.epoch, st.keys, st.window, st.started = new_secret, st.epoch + 1, keys, ReplayWindow(), now
+            st.failures = 0
         st.window.record(seq)
         msg_type = plaintext[0]
         if not policy.receiver_accepts(header.level, msg_type):

@@ -1,0 +1,31 @@
+battery,protocol,versus,metric,n,mean_diff,p,p_holm
+100 -> 40 %,ACES-V2 rho=0.5%,A3 no governor,share_L3_cls1,30,-0.3681,1.733e-06,2.427e-05
+100 -> 40 %,ACES-V2 rho=0.5%,A3 no governor,airtime_per_robot_s_per_s,30,-0.0004123,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2 rho=0.5%,A3 no governor,lowbatt_noncritical_granted,30,0,1,1
+30 -> 5 %,ACES-V2 rho=0.5%,A3 no governor,share_L3_cls1,30,0,1,1
+30 -> 5 %,ACES-V2 rho=0.5%,A3 no governor,airtime_per_robot_s_per_s,30,-0.0003701,1.863e-09,5.588e-08
+30 -> 5 %,ACES-V2 rho=0.5%,A3 no governor,lowbatt_noncritical_granted,30,-3442,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2 rho=1%,A3 no governor,share_L3_cls1,30,-0.3333,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2 rho=1%,A3 no governor,airtime_per_robot_s_per_s,30,-0.000376,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2 rho=1%,A3 no governor,lowbatt_noncritical_granted,30,0,1,1
+30 -> 5 %,ACES-V2 rho=1%,A3 no governor,share_L3_cls1,30,0,1,1
+30 -> 5 %,ACES-V2 rho=1%,A3 no governor,airtime_per_robot_s_per_s,30,-0.0003351,1.863e-09,5.588e-08
+30 -> 5 %,ACES-V2 rho=1%,A3 no governor,lowbatt_noncritical_granted,30,-3442,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2 rho=2%,A3 no governor,share_L3_cls1,30,-0.2449,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2 rho=2%,A3 no governor,airtime_per_robot_s_per_s,30,-0.0002592,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2 rho=2%,A3 no governor,lowbatt_noncritical_granted,30,0,1,1
+30 -> 5 %,ACES-V2 rho=2%,A3 no governor,share_L3_cls1,30,0,1,1
+30 -> 5 %,ACES-V2 rho=2%,A3 no governor,airtime_per_robot_s_per_s,30,-0.0002376,3.725e-09,6.706e-08
+30 -> 5 %,ACES-V2 rho=2%,A3 no governor,lowbatt_noncritical_granted,30,-3442,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2 rho=4%,A3 no governor,share_L3_cls1,30,-0.1064,1.733e-06,2.427e-05
+100 -> 40 %,ACES-V2 rho=4%,A3 no governor,airtime_per_robot_s_per_s,30,-0.0001063,2.608e-08,3.912e-07
+100 -> 40 %,ACES-V2 rho=4%,A3 no governor,lowbatt_noncritical_granted,30,0,1,1
+30 -> 5 %,ACES-V2 rho=4%,A3 no governor,share_L3_cls1,30,0,1,1
+30 -> 5 %,ACES-V2 rho=4%,A3 no governor,airtime_per_robot_s_per_s,30,-0.0001751,1.863e-08,3.166e-07
+30 -> 5 %,ACES-V2 rho=4%,A3 no governor,lowbatt_noncritical_granted,30,-3442,1.863e-09,5.588e-08
+100 -> 40 %,ACES-V2,A3 no governor,share_L3_cls1,30,0,1,1
+100 -> 40 %,ACES-V2,A3 no governor,airtime_per_robot_s_per_s,30,0,1,1
+100 -> 40 %,ACES-V2,A3 no governor,lowbatt_noncritical_granted,30,0,1,1
+30 -> 5 %,ACES-V2,A3 no governor,share_L3_cls1,30,0,1,1
+30 -> 5 %,ACES-V2,A3 no governor,airtime_per_robot_s_per_s,30,-0.0001751,1.863e-08,3.166e-07
+30 -> 5 %,ACES-V2,A3 no governor,lowbatt_noncritical_granted,30,-3442,1.863e-09,5.588e-08

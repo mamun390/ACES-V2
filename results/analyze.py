@@ -289,8 +289,34 @@ def report(summ, tests):
                                     "lifetime on 2xAA (h)": d.lifetime_h.round(1), "energy per delivered (mJ)": d.energy_per_delivered_mJ.round(3)})
               [["n_robots", "protocol", "active power (mW)", "total power incl. idle listening (mW)", "lifetime on 2xAA (h)", "energy per delivered (mJ)"]]),
              ("S9_sensitivity.csv", "S9 Sensitivity: ACES-V2 relative to baselines (`results/sensitivity.py`)",
-              lambda d: d.assign(**{"ACES-V2 vs baseline (%)": (d.mean_relative_diff * 100).round(2), "p": d.p.map(lambda v: f"{v:.2g}")})
-              [["setting", "versus", "metric", "ACES-V2 vs baseline (%)", "p"]])]
+              lambda d: d.assign(**{"ACES-V2 vs baseline (%)": (d.mean_relative_diff * 100).round(2),
+                                    "Holm p": d.p_holm.map(lambda v: f"{v:.2g}")})
+              [["setting", "versus", "metric", "ACES-V2 vs baseline (%)", "Holm p"]])]
+    extra += [
+        ("S3_downgrade.csv", "S3 Downgrade and forgery attacks on the implementation (`results/downgrade_attack.py`; accepted / 500 attempts)",
+         lambda d: d.pivot(index="attack", columns="variant", values="accepted").reset_index()
+         [["attack", "ACES-V2", "no receiver policy", "no level binding", "no binding, no policy"]]),
+        ("S10_governor.csv", "S10 Governor budget and low-battery rule, 2 attackers x 100 forged frames/s (`results/governor_fairness.py`)",
+         lambda d: d.assign(**{"rho (%)": d.rho_percent, "routine at L3 (%)": (d.share_L3_cls1 * 100).round(1),
+                               "coordination at L3 (%)": (d.share_L3_cls2 * 100).round(1),
+                               "critical at L3 (%)": (d.share_L3_cls3 * 100).round(1),
+                               "airtime (%)": (d.airtime_per_robot_s_per_s * 100).round(3),
+                               "budget used (%)": (d.budget_used_share * 100).round(1),
+                               "denied (budget)": d.escalations_denied_budget.round(0),
+                               "non-critical escalations below 15 %: requested / granted":
+                                   d.lowbatt_noncritical_requests.round(0).astype(str) + " / " + d.lowbatt_noncritical_granted.round(0).astype(str)})
+         [["battery", "protocol", "rho (%)", "routine at L3 (%)", "coordination at L3 (%)", "critical at L3 (%)", "airtime (%)",
+           "budget used (%)", "denied (budget)", "non-critical escalations below 15 %: requested / granted"]]),
+        ("S11_fairness.csv", "S11 Q-learning fairness check (`results/governor_fairness.py`)",
+         lambda d: d.assign(**{"airtime (%)": (d.airtime_per_robot_s_per_s * 100).round(3),
+                               "coordination delivery (%)": (d.pdr_2 * 100).round(1),
+                               "critical delivery (%)": (d.pdr_3 * 100).round(1),
+                               "critical sent at L1 (%)": (d.share_L1_cls3 * 100).round(1),
+                               "messages below MinLevel": d.below_min_level_sent.round(0),
+                               "energy per delivered (mJ)": d.energy_per_delivered_mJ.round(3)})
+         [["attack", "protocol", "airtime (%)", "coordination delivery (%)", "critical delivery (%)",
+           "critical sent at L1 (%)", "messages below MinLevel", "energy per delivered (mJ)"]]),
+    ]
     for fname, title, view in extra:
         path = os.path.join(SUMMARY, fname)
         if not os.path.exists(path):
@@ -301,11 +327,15 @@ def report(summ, tests):
         lines.append("")
     lines += ["## Notes", "",
               "- A1-A3 coincide with ACES-V2 when there is no attack: hysteresis and the governor only act when "
-              "the threat score moves, and the receiver policy only acts on forged low-level frames "
-              "(its effect is shown formally in `verification/RESULTS.md`, not in the simulation).",
-              "- A3 (no governor) is identical to ACES-V2 in every scenario: escalation adds 1-10 bytes per frame, "
-              "which never reaches the default budget (10 % of mission bytes); in Figure F6 the A3 line is hidden "
-              "under ACES-V2. A tight budget does cap escalation (tests/test_simulation.py).",
+              "the threat score moves, and the receiver policy only acts on forged low-level frames, which the "
+              "network simulator does not inject (its effect is shown in S3 and in `verification/RESULTS.md`).",
+              "- A3 (no governor) is identical to ACES-V2 in S1-S9: escalating all routine and coordination traffic "
+              "adds at most 6.9 % bytes, below the default budget (10 %); in Figure F6 the A3 line is hidden under "
+              "ACES-V2. S10 shows the effect of smaller budgets and of the 15 % battery rule.",
+              "- S10: 'budget used' is averaged over all robots; robots near the attackers exhaust their own budget "
+              "(hence the budget denials) while distant robots use little, so the average stays below 100 %.",
+              "- S5: the simulator feeds only AEAD failures and the receive-rate ratio into the threat estimator; "
+              "S5 therefore shows that jamming-induced loss does not raise the threat score through these signals.",
               "- B1-B3 have no adaptive levels; their 'Level 3' share is 100 % by definition.",
               "- Critical-message latency includes waiting for an EDHOC session with a robot that has just come "
               "into range (8 X25519 operations at 36.6 ms on an 80 MHz Cortex-M4).",

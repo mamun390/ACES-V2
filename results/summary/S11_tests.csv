@@ -1,0 +1,17 @@
+attack,protocol,versus,metric,n,mean_diff,p,p_holm
+DoS 50 frames/s,ACES-V2,B4 Q-learning,airtime_per_robot_s_per_s,30,0.001769,1.863e-09,2.98e-08
+DoS 50 frames/s,ACES-V2,B4 Q-learning,pdr_2,30,-0.01295,3.79e-06,4.17e-05
+DoS 50 frames/s,ACES-V2,B4 Q-learning,pdr_3,30,-0.02881,0.004463,0.04017
+DoS 50 frames/s,ACES-V2,B4 Q-learning,energy_per_delivered_mJ,30,0.01665,1.863e-09,2.98e-08
+DoS 50 frames/s,ACES-V2,B4F Q-learning + MinLevel,airtime_per_robot_s_per_s,30,4.615e-05,0.005013,0.04017
+DoS 50 frames/s,ACES-V2,B4F Q-learning + MinLevel,pdr_2,30,-0.00155,0.3387,1
+DoS 50 frames/s,ACES-V2,B4F Q-learning + MinLevel,pdr_3,30,-0.02029,0.1386,0.6928
+DoS 50 frames/s,ACES-V2,B4F Q-learning + MinLevel,energy_per_delivered_mJ,30,-0.0001538,0.9193,1
+normal,ACES-V2,B4 Q-learning,airtime_per_robot_s_per_s,30,0.00262,1.863e-09,2.98e-08
+normal,ACES-V2,B4 Q-learning,pdr_2,30,-0.01518,4.657e-08,5.588e-07
+normal,ACES-V2,B4 Q-learning,pdr_3,30,0.002817,0.84,1
+normal,ACES-V2,B4 Q-learning,energy_per_delivered_mJ,30,0.02326,1.863e-09,2.98e-08
+normal,ACES-V2,B4F Q-learning + MinLevel,airtime_per_robot_s_per_s,30,-5.292e-05,0.001341,0.01341
+normal,ACES-V2,B4F Q-learning + MinLevel,pdr_2,30,0.00294,0.06057,0.4038
+normal,ACES-V2,B4F Q-learning + MinLevel,pdr_3,30,-0.0007732,0.8465,1
+normal,ACES-V2,B4F Q-learning + MinLevel,energy_per_delivered_mJ,30,-0.0008677,0.05769,0.4038

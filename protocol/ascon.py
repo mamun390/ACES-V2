@@ -1,6 +1,10 @@
 # Vendored from https://github.com/meichlseder/pyascon (ascon.py), CC0 1.0 Universal.
 # Reference implementation of NIST SP 800-232 (Ascon-AEAD128, Ascon-Hash256, Ascon-XOF128, Ascon-CXOF128).
-# Unmodified apart from this header. ACES-V2 code uses it through protocol/crypto.py.
+# Trimmed for ACES-V2: the Ascon-Mac/Prf functions and the demo code (which contained upstream
+# TODO notes) were removed because ACES-V2 does not use them. Everything else is unmodified.
+# ACES-V2 code uses this file only through protocol/crypto.py (AEAD, XOF, CXOF).
+# Note: ascon_decrypt() below compares tags with '==' (not constant time); ACES-V2 does not call
+# it and verifies tags with hmac.compare_digest in protocol/crypto.py.
 #!/usr/bin/env python3
 """
 Implementation of Ascon, an authenticated cipher and hash function
@@ -26,13 +30,7 @@ AsconCxofVariant: TypeAlias = Literal[
     "Ascon-CXOF128",
 ]
 
-AsconMacVariant: TypeAlias = Literal[
-    "Ascon-Mac",
-    "Ascon-Prf",
-    "Ascon-PrfShort"
-]
-
-AsconVariant: TypeAlias = AsconAeadVariant|AsconHashVariant|AsconCxofVariant|AsconMacVariant
+AsconVariant: TypeAlias = AsconAeadVariant|AsconHashVariant|AsconCxofVariant
 
 debug = False
 debugpermutation = False
@@ -97,82 +95,6 @@ def ascon_hash(message: BytesLike, variant: AsconHashVariant|AsconCxofVariant = 
         ascon_permutation(S, 12)
     if debug: printstate(S, "finalization:")
     return H[:hashlength]
-
-
-# === Ascon MAC/PRF ===
-
-def ascon_mac(key: BytesLike, message: BytesLike, variant: AsconMacVariant = "Ascon-Mac", taglength: int = 16) -> bytes:
-    """
-    Ascon message authentication code (MAC) and pseudorandom function (PRF).
-    key: a bytes object of size 16
-    message: a bytes object of arbitrary length (<= 16 for "Ascon-PrfShort")
-    variant: "Ascon-Mac" (128-bit output, arbitrarily long input), "Ascon-Prf" (arbitrarily long input and output), or "Ascon-PrfShort" (t-bit output for t<=128, m-bit input for m<=128)
-    taglength: the requested output bytelength l/8 (must be <=16 for variants "Ascon-Mac" and "Ascon-PrfShort", arbitrary for "Ascon-Prf"; should be >= 16 for 128-bit security)
-    returns a bytes object containing the authentication tag
-    """
-    assert variant in ("Ascon-Mac", "Ascon-Prf", "Ascon-PrfShort")
-    if variant == "Ascon-Mac": assert len(key) == 16 and taglength <= 16
-    if variant == "Ascon-Prf": assert len(key) == 16
-    if variant == "Ascon-PrfShort": assert len(key) == 16 and taglength <= 16 and len(message) <= 16
-    a = b = 12  # rounds
-    msgblocksize = 32 # bytes (input rate for Mac, Prf)
-    rate = 16 # bytes (output rate)
-
-    # TODO update IVs to be consistent with NIST format
-
-    if variant == "Ascon-PrfShort":
-        # Initialization + Message Processing (Absorbing)
-        IV = to_bytes([len(key) * 8, len(message)*8, a + 64, taglength * 8]) + zero_bytes(4)
-        S = bytes_to_state(IV + key + message + zero_bytes(16 - len(message)))
-        if debug: printstate(S, "initial value:")
-
-        ascon_permutation(S, a)
-        if debug: printstate(S, "process message:")
-
-        # Finalization (Squeezing)
-        T = int_to_bytes(S[3] ^ bytes_to_int(key[0:8]), 8) + int_to_bytes(S[4] ^ bytes_to_int(key[8:16]), 8)
-        return T[:taglength]
-
-    else: # Ascon-Prf, Ascon-Mac
-        # Initialization
-        if variant == "Ascon-Mac": tagspec = int_to_bytes(16*8, 4)
-        elif variant == "Ascon-Prf": tagspec = int_to_bytes(0*8, 4)
-        else: assert False, f"unknown variant {variant!r}"
-        S = bytes_to_state(to_bytes([len(key) * 8, rate * 8, a + 128, a-b]) + tagspec + key + zero_bytes(16))
-        if debug: printstate(S, "initial value:")
-
-        ascon_permutation(S, a)
-        if debug: printstate(S, "initialization:")
-
-        # Message Processing (Absorbing)
-        m_padding = to_bytes([0x01]) + zero_bytes(msgblocksize - (len(message) % msgblocksize) - 1)
-        m_padded = to_bytes(message) + to_bytes(m_padding)
-
-        # first s-1 blocks
-        for block in range(0, len(m_padded) - msgblocksize, msgblocksize):
-            S[0] ^= bytes_to_int(m_padded[block:block+8])     # msgblocksize=32 bytes
-            S[1] ^= bytes_to_int(m_padded[block+8:block+16])
-            S[2] ^= bytes_to_int(m_padded[block+16:block+24])
-            S[3] ^= bytes_to_int(m_padded[block+24:block+32])
-            ascon_permutation(S, b)
-        # last block
-        block = len(m_padded) - msgblocksize
-        S[0] ^= bytes_to_int(m_padded[block:block+8])     # msgblocksize=32 bytes
-        S[1] ^= bytes_to_int(m_padded[block+8:block+16])
-        S[2] ^= bytes_to_int(m_padded[block+16:block+24])
-        S[3] ^= bytes_to_int(m_padded[block+24:block+32])
-        S[4] ^= 1
-        if debug: printstate(S, "process message:")
-
-        # Finalization (Squeezing)
-        T = b""
-        ascon_permutation(S, a)
-        while len(T) < taglength:
-            T += int_to_bytes(S[0], 8)  # rate=16
-            T += int_to_bytes(S[1], 8)
-            ascon_permutation(S, b)
-        if debug: printstate(S, "finalization:")
-        return T[:taglength]
 
 
 # === Ascon AEAD encryption and decryption ===
@@ -447,66 +369,3 @@ def printstate(S: list[int], description: str = "") -> None:
 def printwords(S: list[int], description: str = "") -> None:
     print(" " + description)
     print("\n".join(["  x{i}={s:016x}".format(**locals()) for i, s in enumerate(S)]))
-
-
-# === some demo if called directly ===
-
-def demo_print(data: list[tuple[str, bytes|None]]) -> None:
-    maxlen = max([len(text) for (text, val) in data])
-    for text, val in data:
-        val_ = bytes_to_hex(val) if val is not None else None
-        print("{text}:{align} 0x{val} ({length} bytes)".format(text=text, align=((maxlen - len(text)) * " "), val=val_, length=len(val_) if val_ is not None else 0))
-
-def demo_aead(variant: AsconAeadVariant = "Ascon-AEAD128") -> None:
-    assert variant in ("Ascon-AEAD128")
-    print("=== demo encryption using {variant} ===".format(variant=variant))
-
-    # choose a cryptographically strong random key and a nonce that never repeats for the same key:
-    key   = get_random_bytes(16)  # zero_bytes(16)
-    nonce = get_random_bytes(16)  # zero_bytes(16)
-
-    associateddata = b"ASCON"
-    plaintext      = b"ascon"
-
-    ciphertext        = ascon_encrypt(key, nonce, associateddata, plaintext,  variant)
-    receivedplaintext = ascon_decrypt(key, nonce, associateddata, ciphertext, variant)
-
-    if receivedplaintext is None: print("verification failed!")
-
-    demo_print([("key", key),
-                ("nonce", nonce),
-                ("plaintext", plaintext),
-                ("ass.data", associateddata),
-                ("ciphertext", ciphertext[:-16]),
-                ("tag", ciphertext[-16:]),
-                ("received", receivedplaintext),
-               ])
-
-def demo_hash(variant: AsconHashVariant|AsconCxofVariant = "Ascon-Hash256", hashlength: int = 32) -> None:
-    assert variant in ("Ascon-Hash256", "Ascon-XOF128", "Ascon-CXOF128")
-    print("=== demo hash using {variant} ===".format(variant=variant))
-
-    message = b"ascon"
-    customization = b"custom" if variant == "Ascon-CXOF128" else b""
-    tag = ascon_hash(message, variant, hashlength, customization)
-
-    demo_print([("message", message), ("customization", customization), ("tag", tag)])
-
-def demo_mac(variant: AsconMacVariant = "Ascon-Mac", taglength: int = 16) -> None:
-    # TODO rename variants to be consistent with NIST format
-    assert variant in ("Ascon-Mac", "Ascon-Prf", "Ascon-PrfShort")
-    print("=== demo MAC using {variant} ===".format(variant=variant))
-
-    key = get_random_bytes(16)
-    message = b"ascon"
-    tag = ascon_mac(key, message, variant)
-
-    demo_print([("key", key), ("message", message), ("tag", tag)])
-
-
-if __name__ == "__main__":
-    demo_aead("Ascon-AEAD128")
-    demo_hash("Ascon-Hash256")
-    demo_hash("Ascon-XOF128")
-    demo_hash("Ascon-CXOF128")
-    demo_mac("Ascon-Mac")
