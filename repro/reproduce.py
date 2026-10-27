@@ -7,7 +7,12 @@ Steps (each writes a log to repro/logs/):
   4. S3 attack harness              re-run and compare with results/summary/S3_downgrade.csv
   5. experiment spot-check          re-run K randomly chosen runs per scenario, compare every metric
                                     with the committed row in results/data/S*.csv
-  6. analysis regeneration          re-run all analysis scripts; committed outputs must not change
+  6. analysis regeneration          re-run all analysis scripts and compare with the committed outputs:
+                                    6a numbers: every numeric value in results/summary/*.csv equal (rel. 1e-9),
+                                       except p-values, where only the significance decision at 0.05 must match
+                                       (scipy's Wilcoxon p-values for tied data vary with the numpy version)
+                                    6b bytes: figures and RESULTS.md byte-identical; required only when the
+                                       installed packages match requirements-lock.txt
 Writes repro/REPORT.md.
 
 Usage: python repro/reproduce.py [--proverif PATH] [--spot 3]
@@ -116,7 +121,10 @@ def main():
     t0 = time.time()
     bad, total = spot_check(args.spot, "05_spot_check.log")
     add("5. Experiment spot-check", bad == 0, time.time() - t0, "05_spot_check.log", f"({total - bad}/{total} runs identical)")
-    outputs = [os.path.relpath(os.path.join(dp, f), ROOT) for d in ("results/summary", "results/figures")
+    import pandas as pd
+    summary_dir = os.path.join(ROOT, "results", "summary")
+    committed = {f: pd.read_csv(os.path.join(summary_dir, f)) for f in os.listdir(summary_dir) if f.endswith(".csv")}
+    outputs = [os.path.relpath(os.path.join(dp, f), ROOT) for d in ("results/figures",)
                for dp, _, fs in os.walk(os.path.join(ROOT, d)) for f in fs] + ["results/RESULTS.md"]
     h0 = digest(outputs)
     t0 = time.time()
@@ -124,9 +132,39 @@ def main():
         rc, _, _ = sh([py, script], f"06_{script}.log", cwd=os.path.join(ROOT, "results"))
         if rc:
             break
+    mismatches = []
+    for f, old in committed.items():
+        new = pd.read_csv(os.path.join(summary_dir, f))
+        if list(old.columns) != list(new.columns) or len(old) != len(new):
+            mismatches.append(f"{f}: shape/columns differ")
+            continue
+        for c in old.columns:
+            a, b = old[c], new[c]
+            if c in ("p", "p_holm"):
+                bad = ((a < 0.05) != (b < 0.05)) & a.notna()
+            elif pd.api.types.is_numeric_dtype(a):
+                bad = ~((a - b).abs() <= 1e-9 * a.abs().clip(lower=1.0)) & ~(a.isna() & b.isna())
+            else:
+                bad = a.astype(str) != b.astype(str)
+            if bad.any():
+                mismatches.append(f"{f}:{c} ({int(bad.sum())} values)")
+    with open(os.path.join(LOGS, "06_numeric_check.log"), "w", encoding="utf-8") as fh:
+        fh.write("
+".join(mismatches) or "all numeric values and significance decisions identical")
+    add("6a. Analysis numbers", rc == 0 and not mismatches, time.time() - t0, "06_numeric_check.log",
+        "(all values and significance decisions identical)" if not mismatches else f"({len(mismatches)} mismatches)")
+    lock = {}
+    for line in open(os.path.join(ROOT, "requirements-lock.txt")):
+        if "==" in line and not line.startswith("#"):
+            k, v = line.strip().split("==")
+            lock[k.lower()] = v
+    pinned = all(md.version(k) == v for k, v in lock.items() if k in ("numpy", "pandas", "scipy", "matplotlib"))
     h1 = digest(outputs)
-    add("6. Analysis regeneration", rc == 0 and h0 == h1, time.time() - t0, "06_analyze.py.log",
-        f"(outputs {'unchanged' if h0 == h1 else 'CHANGED'}, digest {h1})")
+    if pinned:
+        add("6b. Figures and RESULTS.md byte-identical", h0 == h1, 0, "06_analyze.py.log", f"(digest {h1})")
+    else:
+        report.append(f"| 6b. Figures and RESULTS.md byte-identical | not required: packages differ from "
+                      f"requirements-lock.txt ({'identical' if h0 == h1 else 'differ'}) | | |")
     report += ["", f"**Overall: {'PASS' if ok_all else 'FAIL'}**", ""]
     with open(os.path.join(ROOT, "repro", "REPORT.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(report))

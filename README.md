@@ -35,10 +35,12 @@ repro/          one-command reproduction script, report and logs
 ## Reproducing
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-lock.txt                    # exact versions behind the committed results
 python -m pytest                                        # tests
 python repro/reproduce.py --proverif /path/to/proverif  # tests, ProVerif, S3, spot re-runs, analysis
 ```
+
+With other package versions (`requirements.txt`), all numbers and significance decisions are reproduced, but figures may differ byte-wise and some very small p-values differ (scipy's Wilcoxon test on tied data depends on the numpy version).
 
 Full experiment grid (5,220 simulation runs; about 4 hours on 8 cores, resumable):
 

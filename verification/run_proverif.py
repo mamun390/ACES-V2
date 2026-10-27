@@ -96,7 +96,7 @@ def main():
         results, proved, ok, elapsed = run(args.proverif, name, model, defines, expected)
         all_ok &= ok
         title = f"`{model}`" + (f" with {', '.join(defines)}" if defines else "")
-        lines += [f"## {name}: {title} ({elapsed:.1f} s), {'as expected' if ok else 'UNEXPECTED'}", "",
+        lines += [f"## {name}: {title}, {'as expected' if ok else 'UNEXPECTED'}", "",
                   "| Property | Expected | ProVerif |", "|---|---|---|"]
         for i, label in enumerate(labels):
             got = ("proved" if proved[i] else "attack found") if i < len(proved) else "missing"
