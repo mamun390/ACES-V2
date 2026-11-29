@@ -7,7 +7,6 @@ venv/
 # Build leftovers
 _temp_print.html
 mdpdf.log
-ACES-V2_Scope_Review_extracted.txt
 
 # Third-party copyrighted files (links and download script are provided instead)
 papers/
@@ -29,15 +28,6 @@ data/traffic_mavlink/*.xml
 Thumbs.db
 .vscode/
 .idea/
-
-# Local working documents (kept on disk, not published)
-final_proposal.*
-literature_review.*
-research_foundation.*
-research_proposal_ideas.*
-work_plan.*
-ACES-V2_Scope_Review.pdf
-build_perfect_pdfs.py
 
 # Attack datasets (IEEE DataPort / Kaggle, login required; not redistributed)
 data/attacks/*/*
