@@ -2,14 +2,11 @@
 
 **A downgrade-resistant, context-adaptive link-security protocol for multi-robot swarms using EDHOC and Ascon-AEAD128**
 
-Research project for a *PLOS ONE* submission. ACES-V2 protects each message at one of three levels (tag length, header size and key freshness), chosen from battery state, message priority and observed threat. Critical traffic is never sent or accepted below Level 3. It uses only standardised primitives: X25519/EDHOC (RFC 9528) and Ascon-AEAD128 / Ascon-CXOF128 (NIST SP 800-232).
-
-**Status:** the proposal and all preliminary work are complete. The manuscript is not yet written. See [`Plos_One_Proposal.md`](Plos_One_Proposal.md) (PDF alongside).
+ACES-V2 protects each message at one of three levels (tag length, header size and key freshness), chosen from battery state, message priority and observed threat. Critical traffic is never sent or accepted below Level 3. It uses only standardised primitives: X25519/EDHOC (RFC 9528) and Ascon-AEAD128 / Ascon-CXOF128 (NIST SP 800-232).
 
 | Topic | Where |
 |---|---|
 | Security specification, with implementation status per rule | [`docs/SECURITY_SPEC.md`](docs/SECURITY_SPEC.md) |
-| Every claim mapped to its evidence (and to what is *not* shown) | [`docs/CLAIMS.md`](docs/CLAIMS.md) |
 | Baselines: overhead, assumptions, Q-learning details, limits | [`docs/BASELINES.md`](docs/BASELINES.md) |
 | Scenarios, run counts, how S3 and S6 were done | [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) |
 | Formal verification results and their limits | [`verification/RESULTS.md`](verification/RESULTS.md), [`verification/SCOPE.md`](verification/SCOPE.md), [`verification/ban_derivation.md`](verification/ban_derivation.md) |
@@ -28,7 +25,7 @@ simulation/     discrete-event swarm simulator (802.15.4 PHY, CSMA/CA, mobility,
                 attacks), protocol profiles (ACES-V2, B1-B4, B4F, ablations), experiment grid
 data/           calibration tables with sources; scripts that re-download the raw data
 results/        data/ (one CSV per scenario), summary/, figures/, analysis scripts, RESULTS.md
-docs/           specification, claims, baselines, experiments
+docs/           specification, baselines, experiments
 repro/          one-command reproduction script, report and logs
 ```
 
