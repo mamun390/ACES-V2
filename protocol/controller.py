@@ -1,4 +1,4 @@
-"""Adaptive level controller (proposal Section 4.5).
+"""Adaptive level controller.
 
 Zero-order Takagi-Sugeno fuzzy inference over battery E_rem, priority w_p and filtered
 threat tau: 3 terms per input forming Ruspini partitions (memberships sum to 1), 27 rules
