@@ -1,4 +1,4 @@
-"""Experiment grid (proposal Section 6.6) and parallel runner.
+"""Experiment grid and parallel runner.
 
 Usage:
   python -m simulation.experiments --list
