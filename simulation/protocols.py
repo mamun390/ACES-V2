@@ -1,4 +1,4 @@
-"""Protocol profiles compared in the simulation (proposal Section 6.5).
+"""Protocol profiles compared in the simulation.
 
 Each profile defines the security overhead per frame, the AEAD used (for CPU time), the
 handshake pattern, and how a security level is chosen for each message.
