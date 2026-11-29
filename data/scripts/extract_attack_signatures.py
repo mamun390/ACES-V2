@@ -1,7 +1,7 @@
 """Summarise attack signatures from the UAV Attack Dataset (Whelan et al., IEEE DataPort,
 doi:10.21227/00dg-0d12) into data/calibration/attack_signatures.csv.
 
-The rows are used to calibrate the threat-evidence model (Section 4.6 of the proposal):
+The rows are used to calibrate the threat-evidence model:
 MAVLink receive load and CPU load under Ping DoS, and GNSS/radio indicators under live
 GPS jamming and spoofing, each compared with benign flights of the same vehicle.
 
