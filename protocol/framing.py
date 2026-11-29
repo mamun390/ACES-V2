@@ -1,4 +1,4 @@
-"""ACES-V2 frame format (proposal Section 4.3).
+"""ACES-V2 frame format.
 
     | control (1) | key ID (1) | partial seq (4/3/2) | ciphertext (n) | tag (16/16/8) |
 
