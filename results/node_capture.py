@@ -1,4 +1,4 @@
-"""S6 node capture (proposal goal G6): traffic exposed when one robot is captured.
+"""S6 node capture: traffic exposed when one robot is captured.
 
 Adversary: records every frame from the start of the mission and captures robot c at a
 uniformly random time t_c, extracting all keys c holds at that moment. Neighbours revoke c
