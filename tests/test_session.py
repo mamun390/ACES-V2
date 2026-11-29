@@ -18,7 +18,7 @@ def pair(now=0.0):
 
 
 @pytest.mark.parametrize("level,overhead", [(3, 22), (2, 21), (1, 12)])
-def test_overhead_matches_proposal(level, overhead):
+def test_overhead_matches_spec(level, overhead):
     a, b = pair()
     assert LEVELS[level].overhead == overhead
     body = b"x" * 31
