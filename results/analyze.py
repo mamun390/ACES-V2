@@ -1,9 +1,9 @@
-"""Statistics and figures for the ACES-V2 simulation experiments (proposal Section 6.8).
+"""Statistics and figures for the ACES-V2 simulation experiments.
 
 Reads results/data/S*.csv and writes:
   results/summary/<scenario>_summary.csv   mean and 95 % CI per setting and protocol
   results/summary/tests.csv                paired Wilcoxon tests ACES-V2 vs others, Holm-corrected
-  results/figures/*.pdf, *.png             paper figures
+  results/figures/*.pdf, *.png             figures
   results/RESULTS.md                       key tables
 """
 import glob
