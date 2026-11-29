@@ -1,4 +1,4 @@
-"""Message classes and the receiver-enforced minimum-level policy (proposal Section 4.4, layer 3).
+"""Message classes and the receiver-enforced minimum-level policy.
 
 The first plaintext byte of every message is its type. MinLevel(type) is fixed in the policy
 table; the sender uses L = max(L_controller, MinLevel(type)) and the receiver rejects any
