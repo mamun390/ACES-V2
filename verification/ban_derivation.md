@@ -34,7 +34,7 @@ The idealisation follows RFC 9528. Transcript hashes TH₂, TH₃, TH₄ bind ev
 
 | # | Assumption | Basis |
 |---|---|---|
-| A1 | I ⊨ →ᵍʳ R | R's raw public key is pre-provisioned in I's trusted table (Section 3.2 of the proposal) |
+| A1 | I ⊨ →ᵍʳ R | R's raw public key is pre-provisioned in I's trusted table |
 | A2 | R ⊨ →ᵍⁱ I | same, for I's key |
 | A3 | I ⊨ #(x), R ⊨ #(y) | fresh ephemeral keys per handshake |
 | A4 | I ⊨ #(gˣ), R ⊨ #(gʸ) | follows from A3 |
