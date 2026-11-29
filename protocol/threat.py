@@ -1,4 +1,4 @@
-"""Threat estimation (proposal Section 4.6).
+"""Threat estimation.
 
 Evidence per observation window (all rates are fractions of received frames, or ratios):
   crypto: AEAD failures, replay-window hits, unknown key IDs
