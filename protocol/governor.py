@@ -1,4 +1,4 @@
-"""Denial-of-sleep governor (proposal Section 4.6).
+"""Denial-of-sleep governor.
 
 Bounds that a sustained attacker cannot push past:
   1. escalation budget: extra bytes sent above the policy minimum <= rho * mission budget
