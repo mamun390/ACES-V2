@@ -1,4 +1,4 @@
-"""Link session: per-level sealing and opening of ACES-V2 frames (proposal Sections 4.3-4.4, 4.9).
+"""Link session: per-level sealing and opening of ACES-V2 frames.
 
 One Session protects one direction pair between two robots and is created from the
 secret of a completed handshake. A new Level-3 handshake creates a new Session.
