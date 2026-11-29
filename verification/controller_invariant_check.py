@@ -1,4 +1,4 @@
-"""Exhaustive check of the controller safety properties on a 0.01 grid (proposal Section 5.3).
+"""Exhaustive check of the controller safety properties on a 0.01 grid.
 
 For every (battery, priority, threat) in {0, 0.01, ..., 1}^3 (1,030,301 points):
   P1  the final level max(L_controller, MinLevel(type)) is >= MinLevel(type) for every type
