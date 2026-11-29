@@ -1,4 +1,4 @@
-"""Sequence-number reconstruction and sliding replay window (proposal Section 4.9)."""
+"""Sequence-number reconstruction and sliding replay window."""
 from .constants import REPLAY_WINDOW
 
 
