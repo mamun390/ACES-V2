@@ -1,4 +1,4 @@
-"""Per-level, per-direction key derivation (proposal Section 4.4, layer 1).
+"""Per-level, per-direction key derivation.
 
 (K_L, IV_L) = Ascon-CXOF128(secret || L || direction || tag_len || epoch, custom="ACES-V2-KDF")
 
