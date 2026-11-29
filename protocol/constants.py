@@ -1,4 +1,4 @@
-"""Protocol constants for ACES-V2 (proposal Sections 4.2-4.3)."""
+"""Protocol constants for ACES-V2."""
 from dataclasses import dataclass
 
 VERSION = 1
